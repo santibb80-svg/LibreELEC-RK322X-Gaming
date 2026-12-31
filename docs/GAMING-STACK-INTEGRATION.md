@@ -56,7 +56,9 @@ The reference build script pins RetroArch commit `787226644cca71125301c9d2154505
 - Verified archive SHA256: `faac8d73ad203e1e3c1dacccc3503e90da76e8e5c06127869469dab70cf9516a`
 - GitHub Actions patch applicability and configure-option checks: passed (run [52994801012](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52994801012)).
 - Experimental package recipe: `packages/emulation/retroarch/package.mk`.
-- The package has not yet been compiled in the LibreELEC build system.
+- The recipe selects seven existing LibreELEC cores with permissive/open-source licenses: FCEUmm (NES), Gambatte (GB/GBC), mGBA (GBA), PCSX-ReARMed (PS1), Beetle PCE Fast (PC Engine), BlastEm (Mega Drive/Genesis), and Stella (Atari 2600).
+- The core recipes normally populate the build sysroot for Kodi add-ons. RetroArch's install step explicitly copies those shared objects into `/usr/lib/libretro` for standalone use.
+- The package has not yet been compiled in the LibreELEC ARM build system.
 
 ### SDL2 and EmulationStation source selection
 
@@ -66,9 +68,15 @@ The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinne
 - SDL2_mixer `2.8.0`, tag commit `a37e09f85d321a13dfcf0d4432827ee09beeb623`, SHA256 `1146f00815c8ad22c3d48fbe31ae23dc5997936ebf30b4b3aeab6eab7ea1db3e`. Initial recipe keeps WAVE support only and disables optional codec libraries; broader music formats can be added later.
 - EmulationStation commit `af8667cdcd22f62e54f6144b532b45c0a428ae75`, SHA256 `971ca2586ce72b01f4d1c84bfc35da8766fb22f69057ec6ed0d6fd7da62e3ef0`.
 - Experimental recipes: `packages/graphics/sdl2/package.mk`, `packages/audio/sdl2_mixer/package.mk`, and `packages/emulation/emulationstation/package.mk`.
+- The EmulationStation package installs its resource tree, a seven-system `es_systems.cfg`, a first-boot settings seed, and a systemd service for direct KMS startup on tty1.
+- The service stores writable state under `/storage/system` and creates ROM directories under `/storage/roms`. `LoadEmptySystems=true` makes the platform list visible before ROMs are copied.
+- `HideWindow=true` is set so EmulationStation deinitializes its renderer before launching RetroArch and reinitializes it when the game exits; this is the source-level DRM/KMS handoff used by this fork.
+- The RK322X options patch selects `MEDIACENTER="emulationstation"`, so the virtual mediacenter package depends on this frontend instead of Kodi.
+- `scripts/apply-gaming-stack.sh` overlays the four package directories into the pinned LibreELEC checkout and applies the RK322X mediacenter patch.
 - SDL2 is configured for KMSDRM + GBM/EGL + GLES, ALSA and udev; X11, Wayland and desktop OpenGL are disabled.
 - EmulationStation is configured for GLES2, system pugixml, no CEC, no Kodi menu, no PulseAudio and no TTS.
-- GitHub Actions source, option and archive-hash checks passed (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)). A separate host-side CMake dependency/configure check is being added; this is not a target ARM build.
+- GitHub Actions checks passed: source pins and archive hashes (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)); SDL2 KMSDRM/GBM/EGL/GLES configuration, SDL2_mixer configuration, EmulationStation GLES2 configuration, XML validation, patch applicability, and overlay application (run [53000023991](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/53000023991)).
+- These are Ubuntu host-side CMake configure checks and source/overlay checks. No ARM package has been compiled and no image has been built or boot-tested.
 
 ### Stage 1 — source and dependency audit
 - [x] Pin and inspect LibreELEC upstream branch.
@@ -80,7 +88,9 @@ The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinne
 - [x] Add a minimal SDL2_mixer recipe and pin its source archive.
 - [x] Add an experimental RetroArch KMS/GLES2 recipe pinned to the patch-compatible commit.
 - [x] Validate the Lima patch against the exact pinned source commit.
-- [ ] Audit Kodi-free package dependency closure and systemd boot integration.
+- [x] Add the EmulationStation systemd boot service, ROM/system configuration and first-boot settings.
+- [x] Select EmulationStation as the RK322X mediacenter so Kodi is not part of this target.
+- [ ] Audit the complete Kodi-free package dependency closure during the first LibreELEC build.
 
 ### Stage 2 — isolated package recipes
 - [x] Add an experimental pinned RetroArch KMS/GLES2 recipe and its Lima patch.
@@ -88,7 +98,8 @@ The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinne
 - [x] Add a pinned Batocera EmulationStation GLES2 recipe.
 - [ ] Build and validate these packages inside the LibreELEC package environment.
 - [ ] Select and install only the required Libretro cores, independently of Kodi game add-ons.
-- [ ] Add a systemd service and launcher with safe DRM-master handoff and recovery.
+- [x] Add a systemd service and configure EmulationStation's renderer deinitialization for DRM-master handoff.
+- [ ] Verify the ES-to-RetroArch handoff and recovery on the actual RK322X board.
 
 ### Stage 3 — board safety and image
 - Review the R29 Device Tree and CPU operating points for the user's RK3228A board.
@@ -100,6 +111,12 @@ The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinne
 ## Hardware-specific warning
 
 The user's board is marked R29 and uses RK3228A with 1 GB LPDDR3. A maintainer's report for some R29 boards warns that the CPU power design may not sustain the generic 1.2 GHz operating point. The `mxq4k_r29` DTB is a promising starting point, not proof that the user's exact PCB revision is supported. Never flash an unverified DTB or bootloader to eMMC.
+
+## First-boot and hardware limitations
+
+The initial systems list contains seven platforms but no ROMs or BIOS files. No copyrighted game content is included. ROMs are expected under `/storage/roms/<system>/` and can be transferred over SSH/SFTP. The PS1 core may require a separately supplied BIOS.
+
+The user's TV Box currently has no confirmed keyboard or gamepad attached. EmulationStation may display its first-run input setup until a compatible controller or IR remote is available; this is a hardware usability issue, not a build failure. No TV Box settings or internal eMMC have been changed.
 
 ## Build blocker
 
