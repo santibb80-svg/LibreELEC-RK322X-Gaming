@@ -1,6 +1,6 @@
 # Gaming stack integration plan — RK322X
 
-Status: **source audit and experimental package stage**. This branch is intentionally separate from `main`.
+Status: **source audit and experimental package stage**. No target package or full image has been built yet. This branch is intentionally separate from `main`.
 No image has been built from these changes and no hardware compatibility is claimed.
 
 ## Upstream base
@@ -58,22 +58,35 @@ The reference build script pins RetroArch commit `787226644cca71125301c9d2154505
 - Experimental package recipe: `packages/emulation/retroarch/package.mk`.
 - The package has not yet been compiled in the LibreELEC build system.
 
+### SDL2 and EmulationStation source selection
+
+The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinned to commit `af8667cdcd22f62e54f6144b532b45c0a428ae75`. It is preferable to the RetroPie branch for this LibreELEC base because it uses FFmpeg for video playback and its image path does not require the separate VLC and FreeImage packages. It still needs SDL2_mixer, FFmpeg, FreeType, CURL, RapidJSON, pugixml and ALSA; these are either already packaged by LibreELEC or are added as explicit dependencies below.
+
+- SDL2 `2.30.12`, tag commit `8236e01a9f758d15927624925c6043f84d8a261f`, SHA256 `560da2e54dd8af933e35bd08fb1b6cf80d4f6938c67710fecf13b7e9bdd6c47e`.
+- SDL2_mixer `2.8.0`, tag commit `a37e09f85d321a13dfcf0d4432827ee09beeb623`, SHA256 `1146f00815c8ad22c3d48fbe31ae23dc5997936ebf30b4b3aeab6eab7ea1db3e`. Initial recipe keeps WAVE support only and disables optional codec libraries; broader music formats can be added later.
+- EmulationStation commit `af8667cdcd22f62e54f6144b532b45c0a428ae75`, SHA256 `971ca2586ce72b01f4d1c84bfc35da8766fb22f69057ec6ed0d6fd7da62e3ef0`.
+- Experimental recipes: `packages/graphics/sdl2/package.mk`, `packages/audio/sdl2_mixer/package.mk`, and `packages/emulation/emulationstation/package.mk`.
+- SDL2 is configured for KMSDRM + GBM/EGL + GLES, ALSA and udev; X11, Wayland and desktop OpenGL are disabled.
+- EmulationStation is configured for GLES2, system pugixml, no CEC, no Kodi menu, no PulseAudio and no TTS.
+- GitHub Actions source, option and archive-hash checks passed (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)). A separate host-side CMake dependency/configure check is being added; this is not a target ARM build.
+
 ### Stage 1 — source and dependency audit
 - [x] Pin and inspect LibreELEC upstream branch.
 - [x] Record Mesa, libdrm, kernel and RK322X graphics configuration.
 - [x] Confirm Libretro cores exist independently of Kodi.
 - [x] Inspect RetroBox KMS/GLES2 build and RGB565 patch.
-- [ ] Identify a maintained EmulationStation source/fork and its exact SDL2, DRM, GBM, EGL and input dependencies.
-- [ ] Confirm whether SDL2 can be added cleanly to this LibreELEC tree, including KMSDRM support.
+- [x] Select and pin the Batocera EmulationStation fork and inspect its GLES2/FFmpeg dependency graph.
+- [x] Add an experimental SDL2 KMSDRM/GLES2 recipe and validate the upstream source options.
+- [x] Add a minimal SDL2_mixer recipe and pin its source archive.
 - [x] Add an experimental RetroArch KMS/GLES2 recipe pinned to the patch-compatible commit.
 - [x] Validate the Lima patch against the exact pinned source commit.
 - [ ] Audit Kodi-free package dependency closure and systemd boot integration.
 
 ### Stage 2 — isolated package recipes
 - [x] Add an experimental pinned RetroArch KMS/GLES2 recipe and its Lima patch.
-- [ ] Build and validate that recipe inside the LibreELEC package environment.
-- [ ] Add SDL2 with the minimum required KMSDRM/GBM/EGL support.
-- [ ] Add a pinned EmulationStation recipe.
+- [x] Add experimental SDL2 KMSDRM/GLES2 and SDL2_mixer recipes.
+- [x] Add a pinned Batocera EmulationStation GLES2 recipe.
+- [ ] Build and validate these packages inside the LibreELEC package environment.
 - [ ] Select and install only the required Libretro cores, independently of Kodi game add-ons.
 - [ ] Add a systemd service and launcher with safe DRM-master handoff and recovery.
 
