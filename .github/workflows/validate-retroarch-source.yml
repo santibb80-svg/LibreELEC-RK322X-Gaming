@@ -112,11 +112,11 @@ jobs:
             https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.30.12.tar.gz \
             --output sdl2-source.tar.gz
           sha256sum sdl2-source.tar.gz
-          curl --fail --location --retry 3 \\
-            https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-2.8.0.tar.gz \\
+          curl --fail --location --retry 3 \
+            https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-2.8.0.tar.gz \
             --output sdl2-mixer-source.tar.gz
           sha256sum sdl2-mixer-source.tar.gz
-          curl --fail --location --retry 3 \\
-            https://github.com/batocera-linux/batocera-emulationstation/archive/af8667cdcd22f62e54f6144b532b45c0a428ae75.tar.gz \\
+          curl --fail --location --retry 3 \
+            https://github.com/batocera-linux/batocera-emulationstation/archive/af8667cdcd22f62e54f6144b532b45c0a428ae75.tar.gz \
             --output emulationstation-source.tar.gz
           sha256sum emulationstation-source.tar.gz
