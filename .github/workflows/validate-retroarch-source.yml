@@ -1,0 +1,42 @@
+name: Validate RetroArch Lima patch
+
+on:
+  push:
+    branches:
+      - dev/gaming-stack
+    paths:
+      - "patches/retroarch-7872266-lima-rgb565.patch"
+      - ".github/workflows/validate-retroarch-source.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-retroarch:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned RetroArch source
+        run: |
+          set -euxo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/libretro/RetroArch.git retroarch
+          git -C retroarch checkout --detach 787226644cca71125301c9d2154505720ffe530c
+          test "$(git -C retroarch rev-parse HEAD)" = "787226644cca71125301c9d2154505720ffe530c"
+
+      - name: Check Lima patch applicability
+        run: |
+          set -euxo pipefail
+          git -C retroarch apply --check "$GITHUB_WORKSPACE/patches/retroarch-7872266-lima-rgb565.patch"
+          echo "PATCH_APPLIES=YES"
+
+      - name: Calculate source archive SHA256
+        run: |
+          set -euxo pipefail
+          curl --fail --location --retry 3 \
+            https://github.com/libretro/RetroArch/archive/787226644cca71125301c9d2154505720ffe530c.tar.gz \
+            --output retroarch-source.tar.gz
+          sha256sum retroarch-source.tar.gz
