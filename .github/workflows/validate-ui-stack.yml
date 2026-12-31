@@ -15,6 +15,7 @@ on:
       - "packages/emulation/retroarch/config/**"
       - "patches/0001-rk322x-emulationstation-mediacenter.patch"
       - "scripts/apply-gaming-stack.sh"
+      - "patches/0002-u-boot-osuosl-mirror.patch"
       - ".github/workflows/validate-ui-stack.yml"
   workflow_dispatch:
 
@@ -90,6 +91,8 @@ jobs:
           test -f libreelec/packages/emulation/emulationstation/package.mk
           test -f libreelec/packages/emulation/retroarch/package.mk
           bash -n scripts/apply-gaming-stack.sh
+          grep -Fq 'https://ftp-osl.osuosl.org/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2' libreelec/packages/tools/u-boot/package.mk
+          grep -Fq 'PKG_SHA256="0f933f6c5a426895bf306e93e6ac53c60870e4b54cda56d95211bec99e63bec7"' libreelec/packages/tools/u-boot/package.mk
           grep -Fq 'SDL_VIDEODRIVER=kmsdrm' packages/emulation/emulationstation/system.d/emulationstation.service
           grep -Fq -- '--home /storage/system' packages/emulation/emulationstation/system.d/emulationstation.service
           python3 - <<'PY'
