@@ -4,7 +4,7 @@
 PKG_NAME="emulationstation"
 # Batocera's EmulationStation fork; pinned to an immutable commit.
 PKG_VERSION="af8667cdcd22f62e54f6144b532b45c0a428ae75"
-PKG_SHA256="TO_BE_FILLED_BY_CI"
+PKG_SHA256="971ca2586ce72b01f4d1c84bfc35da8766fb22f69057ec6ed0d6fd7da62e3ef0"
 PKG_LICENSE="MIT"
 PKG_SITE="https://github.com/batocera-linux/batocera-emulationstation"
 PKG_URL="https://github.com/batocera-linux/batocera-emulationstation/archive/${PKG_VERSION}.tar.gz"
