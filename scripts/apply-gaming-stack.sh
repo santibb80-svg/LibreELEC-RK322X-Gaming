@@ -30,6 +30,9 @@ cp -a "$ROOT/packages/emulation/emulationstation" "$UPSTREAM_ROOT/packages/emula
 git -C "$UPSTREAM_ROOT" apply --check "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
 git -C "$UPSTREAM_ROOT" apply "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
 
+git -C "$UPSTREAM_ROOT" apply --check "$ROOT/patches/0002-u-boot-osuosl-mirror.patch"
+git -C "$UPSTREAM_ROOT" apply "$ROOT/patches/0002-u-boot-osuosl-mirror.patch"
+
 grep -Fq 'MEDIACENTER="emulationstation"' "$UPSTREAM_ROOT/projects/Rockchip/devices/RK322X/options"
 test -f "$UPSTREAM_ROOT/packages/graphics/sdl2/package.mk"
 test -f "$UPSTREAM_ROOT/packages/audio/sdl2_mixer/package.mk"
@@ -48,4 +51,5 @@ do
   test -f "$UPSTREAM_ROOT/packages/emulation/$core/package.mk"
 done
 
-echo "Gaming stack overlay applied to LibreELEC $ACTUAL_UPSTREAM"
+grep -Fq 'https://ftp-osl.osuosl.org/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2' "$UPSTREAM_ROOT/packages/tools/u-boot/package.mk"
+echo "Gaming stack overlay and verified U-Boot mirror applied to LibreELEC $ACTUAL_UPSTREAM"
