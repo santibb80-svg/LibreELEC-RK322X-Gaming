@@ -3,7 +3,7 @@
 
 PKG_NAME="sdl2_mixer"
 PKG_VERSION="2.8.0"
-PKG_SHA256="TO_BE_FILLED_BY_CI"
+PKG_SHA256="1146f00815c8ad22c3d48fbe31ae23dc5997936ebf30b4b3aeab6eab7ea1db3e"
 PKG_LICENSE="Zlib"
 PKG_SITE="https://www.libsdl.org/projects/SDL_mixer/"
 PKG_URL="https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-${PKG_VERSION}.tar.gz"
