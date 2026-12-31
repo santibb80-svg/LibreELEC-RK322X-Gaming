@@ -28,7 +28,7 @@ PKG_CONFIGURE_OPTS_TARGET="--prefix=/usr \
                            --enable-floathard \
                            --disable-opengl \
                            --disable-opengl1 \
-                           --disable-opengl-core \
+                           --disable-opengl_core \
                            --disable-vulkan \
                            --disable-x11 \
                            --disable-wayland \
@@ -45,7 +45,7 @@ PKG_CONFIGURE_OPTS_TARGET="--prefix=/usr \
                            --disable-discord \
                            --disable-qt \
                            --disable-mcp \
-                           --disable-online-updater \
-                           --disable-update-cores \
-                           --disable-update-core-info \
-                           --disable-update-assets"
+                           --disable-online_updater \
+                           --disable-update_cores \
+                           --disable-update_core_info \
+                           --disable-update_assets"
