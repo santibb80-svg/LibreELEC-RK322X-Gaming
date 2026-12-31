@@ -8,6 +8,12 @@ on:
       - "packages/graphics/sdl2/package.mk"
       - "packages/audio/sdl2_mixer/package.mk"
       - "packages/emulation/emulationstation/package.mk"
+      - "packages/emulation/emulationstation/config/**"
+      - "packages/emulation/emulationstation/system.d/**"
+      - "packages/emulation/emulationstation/patches/**"
+      - "packages/emulation/retroarch/package.mk"
+      - "packages/emulation/retroarch/config/**"
+      - "patches/0001-rk322x-emulationstation-mediacenter.patch"
       - ".github/workflows/validate-ui-stack.yml"
   workflow_dispatch:
 
@@ -40,6 +46,24 @@ jobs:
           git -C sdl2_mixer checkout --detach a37e09f85d321a13dfcf0d4432827ee09beeb623
           git clone --filter=blob:none --no-checkout https://github.com/batocera-linux/batocera-emulationstation.git emulationstation
           git -C emulationstation checkout --detach af8667cdcd22f62e54f6144b532b45c0a428ae75
+          git clone --filter=blob:none --no-checkout https://github.com/rk-unofficial-cfw/LibreELEC.tv.git libreelec
+          git -C libreelec checkout --detach 2625dcb2dd16af742c351d1c2d36e32e9e3bcd66
+
+      - name: Validate integration patches and frontend configuration
+        run: |
+          set -euxo pipefail
+          git -C emulationstation apply --check "$GITHUB_WORKSPACE/packages/emulation/emulationstation/patches/0001-libreelec-data-directory.patch"
+          git -C emulationstation apply "$GITHUB_WORKSPACE/packages/emulation/emulationstation/patches/0001-libreelec-data-directory.patch"
+          git -C libreelec apply --check "$GITHUB_WORKSPACE/patches/0001-rk322x-emulationstation-mediacenter.patch"
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          ET.parse("packages/emulation/emulationstation/config/es_settings.cfg")
+          root = ET.parse("packages/emulation/emulationstation/config/es_systems.cfg").getroot()
+          assert root.tag == "systemList"
+          assert len(root.findall("system")) == 7
+          PY
+          bash -n packages/emulation/emulationstation/package.mk
+          bash -n packages/emulation/retroarch/package.mk
 
       - name: Configure SDL2 with KMSDRM, GBM and GLES
         run: |
