@@ -1,0 +1,94 @@
+name: Build LibreELEC RK322X baseline
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_full_build:
+        description: "Run the long Docker build (baseline includes Kodi; test only)"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rk322x-baseline-build
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Explain build mode
+        run: |
+          echo "This workflow builds the upstream RK322X baseline only."
+          echo "The upstream default MEDIACENTER is Kodi."
+          echo "This is a technical build test, not the final Gaming image."
+          echo "No TV Box storage or eMMC is accessed."
+
+      - name: Check available runner resources
+        run: |
+          df -h /
+          free -h
+          available_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+          available_gb=$((available_kb / 1024 / 1024))
+          echo "Available disk space: ${available_gb} GiB"
+          if [ "$available_gb" -lt 50 ]; then
+            echo "::error::At least 50 GiB free disk space is required for this build. This runner may be too small."
+            exit 1
+          fi
+
+      - name: Stop after preflight unless full build was explicitly selected
+        if: inputs.run_full_build != 'yes'
+        run: |
+          echo "Preflight completed. Full build was not requested."
+          echo "Re-run this workflow and select run_full_build=yes when ready."
+
+      - name: Check out this project
+        if: inputs.run_full_build == 'yes'
+        uses: actions/checkout@v4
+
+      - name: Fetch pinned LibreELEC RK322X source
+        if: inputs.run_full_build == 'yes'
+        run: |
+          git clone https://github.com/rk-unofficial-cfw/LibreELEC.tv.git upstream
+          git -C upstream checkout 2625dcb2dd16af742c351d1c2d36e32e9e3bcd66
+          git -C upstream log -1 --format='Upstream commit: %H%nCommit date: %cI%nSubject: %s'
+          test -f upstream/projects/Rockchip/devices/RK322X/README.md
+          test -f upstream/tools/docker/noble/Dockerfile
+
+      - name: Build LibreELEC builder container
+        if: inputs.run_full_build == 'yes'
+        run: docker build --pull -t libreelec upstream/tools/docker/noble
+
+      - name: Build RK322X baseline image
+        if: inputs.run_full_build == 'yes'
+        run: |
+          docker run --rm --log-driver none \
+            -v "$GITHUB_WORKSPACE/upstream:/build" \
+            -w /build \
+            -e BUILDER_NAME=github-actions \
+            -e BUILD_PERIODIC=nightly \
+            -e PROJECT=Rockchip \
+            -e DEVICE=RK322X \
+            -e ARCH=arm \
+            -e UBOOT_SYSTEM=rk322x \
+            libreelec make image
+
+      - name: Upload generated image files
+        if: inputs.run_full_build == 'yes'
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibreELEC-RK322X-baseline
+          path: |
+            upstream/target/*.img
+            upstream/target/*.img.gz
+            upstream/target/*.tar
+            upstream/target/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
