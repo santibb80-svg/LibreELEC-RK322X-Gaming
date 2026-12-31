@@ -7,6 +7,7 @@ on:
     paths:
       - "patches/retroarch-7872266-lima-rgb565.patch"
       - "packages/emulation/retroarch/package.mk"
+      - "packages/graphics/sdl2/package.mk"
       - ".github/workflows/validate-retroarch-source.yml"
   workflow_dispatch:
 
@@ -55,6 +56,18 @@ jobs:
           done
           echo "CONFIGURE_OPTIONS=OK"
 
+      - name: Fetch and validate SDL2 KMS/GLES source
+        run: |
+          set -euxo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL.git sdl2
+          git -C sdl2 checkout --detach 8236e01a9f758d15927624925c6043f84d8a261f
+          test "$(git -C sdl2 rev-parse HEAD)" = "8236e01a9f758d15927624925c6043f84d8a261f"
+          for option in SDL_KMSDRM SDL_KMSDRM_SHARED SDL_OPENGLES SDL_OPENGL SDL_ALSA SDL_LIBUDEV SDL_HIDAPI SDL_X11 SDL_WAYLAND SDL_RPI SDL_VIVANTE SDL_PULSEAUDIO SDL_PIPEWIRE SDL_JACK SDL_ESD SDL_ARTS SDL_NAS SDL_SNDIO SDL_FUSIONSOUND SDL_LIBSAMPLERATE SDL_SHARED SDL_STATIC SDL_TEST SDL_INSTALL_TESTS
+          do
+            grep -Fq "$option" CMakeLists.txt
+          done
+          echo "SDL2_KMS_GLES_OPTIONS=OK"
+
       - name: Calculate source archive SHA256
         run: |
           set -euxo pipefail
@@ -62,3 +75,7 @@ jobs:
             https://github.com/libretro/RetroArch/archive/787226644cca71125301c9d2154505720ffe530c.tar.gz \
             --output retroarch-source.tar.gz
           sha256sum retroarch-source.tar.gz
+          curl --fail --location --retry 3 \\
+            https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.30.12.tar.gz \\
+            --output sdl2-source.tar.gz
+          sha256sum sdl2-source.tar.gz
