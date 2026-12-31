@@ -105,15 +105,15 @@ jobs:
         run: |
           set -euxo pipefail
           sudo apt-get update
-          sudo apt-get install -y cmake pkg-config libfreetype6-dev libsdl2-dev libsdl2-mixer-dev \\
-            libcurl4-openssl-dev libavformat-dev libavcodec-dev libswscale-dev \\
-            libswresample-dev libavutil-dev rapidjson-dev libasound2-dev \\
+          sudo apt-get install -y cmake pkg-config libfreetype6-dev libsdl2-dev libsdl2-mixer-dev \
+            libcurl4-openssl-dev libavformat-dev libavcodec-dev libswscale-dev \
+            libswresample-dev libavutil-dev rapidjson-dev libasound2-dev \
             libegl1-mesa-dev libgles2-mesa-dev libpugixml-dev libudev-dev
-          cmake -S emulationstation -B emulationstation-build \\
-            -DCMAKE_BUILD_TYPE=Release \\
-            -DGLES=OFF -DGLES2=ON -DGLES3=OFF -DGL=OFF \\
-            -DCEC=OFF -DBCM=OFF -DBATOCERA=OFF -DRETROBAT=OFF \\
-            -DDISABLE_KODI=ON -DENABLE_PULSE=OFF -DENABLE_TTS=OFF \\
+          cmake -S emulationstation -B emulationstation-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGLES=OFF -DGLES2=ON -DGLES3=OFF -DGL=OFF \
+            -DCEC=OFF -DBCM=OFF -DBATOCERA=OFF -DRETROBAT=OFF \
+            -DDISABLE_KODI=ON -DENABLE_PULSE=OFF -DENABLE_TTS=OFF \
             -DENABLE_FILEMANAGER=OFF -DRPI=OFF -DUSE_SYSTEM_PUGIXML=ON
           echo "EMULATIONSTATION_CMAKE_CONFIGURE=OK"
 
