@@ -30,6 +30,18 @@ cp -a "$ROOT/packages/emulation/emulationstation" "$UPSTREAM_ROOT/packages/emula
 git -C "$UPSTREAM_ROOT" apply --check "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
 git -C "$UPSTREAM_ROOT" apply "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
 
+python3 - "$UPSTREAM_ROOT/packages/x11/util/util-macros/package.mk" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+content = path.read_text()
+old = 'PKG_URL="https://xorg.freedesktop.org/archive/individual/util/${PKG_NAME}-${PKG_VERSION}.tar.xz"'
+new = 'PKG_URL="https://mirror.transip.net/xorg/individual/util/${PKG_NAME}-${PKG_VERSION}.tar.xz"'
+if content.count(old) != 1:
+    raise SystemExit("Expected exactly one original util-macros source URL")
+path.write_text(content.replace(old, new))
+PY
+
 python3 - "$UPSTREAM_ROOT/packages/tools/u-boot/package.mk" <<'PY'
 from pathlib import Path
 import sys
