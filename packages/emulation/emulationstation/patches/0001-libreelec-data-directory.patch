@@ -1,0 +1,13 @@
+diff --git a/es-core/src/Paths.cpp b/es-core/src/Paths.cpp
+--- a/es-core/src/Paths.cpp
++++ b/es-core/src/Paths.cpp
+@@ -31,6 +31,10 @@ Paths::Paths()
+ #endif
+ 
+ 	mEmulationStationPath = getExePath();
++#ifndef BATOCERA
++	// LibreELEC keeps immutable EmulationStation resources under /usr/share.
++	mEmulationStationPath = "/usr/share/emulationstation";
++#endif
+ 	mUserEmulationStationPath = Utils::FileSystem::getCanonicalPath(getHomePath() + "/.emulationstation");
+ 	mRootPath = Utils::FileSystem::getParent(getHomePath());
