@@ -1,0 +1,10 @@
+diff --git a/projects/Rockchip/devices/RK322X/options b/projects/Rockchip/devices/RK322X/options
+--- a/projects/Rockchip/devices/RK322X/options
++++ b/projects/Rockchip/devices/RK322X/options
+@@ -55,3 +55,6 @@
+   # disable pulseaudio
+     KODI_PULSEAUDIO_SUPPORT="no"
+     PULSEAUDIO_SUPPORT="no"
++
++  # Use EmulationStation as the gaming frontend; Kodi is not built.
++    MEDIACENTER="emulationstation"
