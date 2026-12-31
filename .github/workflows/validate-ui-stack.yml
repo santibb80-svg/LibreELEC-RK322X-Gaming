@@ -14,6 +14,7 @@ on:
       - "packages/emulation/retroarch/package.mk"
       - "packages/emulation/retroarch/config/**"
       - "patches/0001-rk322x-emulationstation-mediacenter.patch"
+      - "scripts/apply-gaming-stack.sh"
       - ".github/workflows/validate-ui-stack.yml"
   workflow_dispatch:
 
@@ -54,7 +55,10 @@ jobs:
           set -euxo pipefail
           git -C emulationstation apply --check "$GITHUB_WORKSPACE/packages/emulation/emulationstation/patches/0001-libreelec-data-directory.patch"
           git -C emulationstation apply "$GITHUB_WORKSPACE/packages/emulation/emulationstation/patches/0001-libreelec-data-directory.patch"
-          git -C libreelec apply --check "$GITHUB_WORKSPACE/patches/0001-rk322x-emulationstation-mediacenter.patch"
+          bash scripts/apply-gaming-stack.sh libreelec
+          test -f libreelec/packages/emulation/emulationstation/package.mk
+          test -f libreelec/packages/emulation/retroarch/package.mk
+          bash -n scripts/apply-gaming-stack.sh
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
           ET.parse("packages/emulation/emulationstation/config/es_settings.cfg")
