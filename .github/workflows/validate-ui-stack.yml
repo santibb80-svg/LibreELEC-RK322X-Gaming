@@ -61,6 +61,18 @@ jobs:
           echo "::error::No tested mirror returned the expected U-Boot archive."
           exit 1
 
+      - name: Verify gettext alternate mirror and checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://mirror.freedif.org/GNU/gettext/gettext-0.22.5.tar.xz"
+          expected="fe10c37353213d78a5b83d48af231e005c4da84db5ce88037d88355938259640"
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 180 "$url" -o "$RUNNER_TEMP/gettext-0.22.5.tar.xz"
+          actual="$(sha256sum "$RUNNER_TEMP/gettext-0.22.5.tar.xz" | awk '{print $1}')"
+          echo "SHA256=$actual"
+          test "$actual" = "$expected"
+          tar -tJf "$RUNNER_TEMP/gettext-0.22.5.tar.xz" >/dev/null
+
       - name: Verify util-macros alternate mirror and checksum
         shell: bash
         run: |
