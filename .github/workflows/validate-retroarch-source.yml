@@ -33,6 +33,27 @@ jobs:
           git -C retroarch apply --check "$GITHUB_WORKSPACE/patches/retroarch-7872266-lima-rgb565.patch"
           echo "PATCH_APPLIES=YES"
 
+      - name: Validate recipe configure options
+        working-directory: retroarch
+        run: |
+          set -euxo pipefail
+          ./configure --help > configure-help.txt
+          for option in \
+            --enable-kms --enable-opengles --enable-alsa --enable-udev \
+            --enable-freetype --enable-fontconfig --enable-neon --enable-floathard \
+            --disable-opengl --disable-opengl1 --disable-opengl-core \
+            --disable-vulkan --disable-x11 --disable-wayland \
+            --disable-sdl --disable-sdl2 --disable-sdl3 \
+            --disable-pulse --disable-pipewire --disable-jack --disable-oss \
+            --disable-audioio --disable-ffmpeg --disable-v4l2 \
+            --disable-discord --disable-qt --disable-mcp \
+            --disable-online-updater --disable-update-cores \
+            --disable-update-core-info --disable-update-assets
+          do
+            grep -Fq -- "$option" configure-help.txt
+          done
+          echo "CONFIGURE_OPTIONS=OK"
+
       - name: Calculate source archive SHA256
         run: |
           set -euxo pipefail
