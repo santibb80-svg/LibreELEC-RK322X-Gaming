@@ -86,6 +86,10 @@ jobs:
             -DSDL_ARTS=OFF -DSDL_NAS=OFF -DSDL_SNDIO=OFF -DSDL_FUSIONSOUND=OFF \
             -DSDL_LIBSAMPLERATE=OFF -DSDL_TEST=OFF -DSDL_INSTALL_TESTS=OFF
           grep -q "^SDL_KMSDRM:BOOL=ON$" sdl2-build/CMakeCache.txt
+          grep -q "^SDL_OPENGLES:BOOL=ON$" sdl2-build/CMakeCache.txt
+
+      - name: Compile SDL2 KMSDRM/GLES backend
+        run: cmake --build sdl2-build --parallel 2
 
       - name: Configure minimal SDL2_mixer
         run: |
@@ -97,6 +101,7 @@ jobs:
             -DSDL2MIXER_GME=OFF -DSDL2MIXER_MOD=OFF -DSDL2MIXER_MP3=OFF \
             -DSDL2MIXER_MIDI=OFF -DSDL2MIXER_OPUS=OFF -DSDL2MIXER_VORBIS=OFF \
             -DSDL2MIXER_WAVE=ON -DSDL2MIXER_WAVPACK=OFF
+          cmake --build sdl2-mixer-build --parallel 2
 
       - name: Configure EmulationStation GLES2 frontend
         run: |
@@ -108,5 +113,5 @@ jobs:
             -DDISABLE_KODI=ON -DENABLE_PULSE=OFF -DENABLE_TTS=OFF \
             -DENABLE_FILEMANAGER=OFF -DRPI=OFF -DUSE_SYSTEM_PUGIXML=ON
 
-      - name: Report configure checks
-        run: echo "SDL2 KMSDRM/GLES, SDL2_mixer and EmulationStation GLES2 configure checks passed."
+      - name: Report native compile checks
+        run: echo "SDL2 KMSDRM/GLES, SDL2_mixer and EmulationStation GLES2 native compile checks passed."
