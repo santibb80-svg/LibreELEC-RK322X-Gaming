@@ -54,6 +54,18 @@ if content.count(old) != 1:
 path.write_text(content.replace(old, new))
 PY
 
+python3 - "$UPSTREAM_ROOT/packages/sysutils/keyutils/package.mk" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+content = path.read_text()
+old = 'PKG_URL="https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/${PKG_NAME}-${PKG_VERSION}.tar.gz"'
+new = 'PKG_URL="https://archive.ubuntu.com/ubuntu/pool/main/k/keyutils/keyutils_1.6.3.orig.tar.gz"'
+if content.count(old) != 1:
+    raise SystemExit("Expected exactly one original keyutils source URL")
+path.write_text(content.replace(old, new))
+PY
+
 python3 - "$UPSTREAM_ROOT/packages/tools/u-boot/package.mk" <<'PY'
 from pathlib import Path
 import sys
