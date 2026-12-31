@@ -6,6 +6,7 @@ on:
       - dev/gaming-stack
     paths:
       - "patches/retroarch-7872266-lima-rgb565.patch"
+      - "packages/emulation/retroarch/package.mk"
       - ".github/workflows/validate-retroarch-source.yml"
   workflow_dispatch:
 
