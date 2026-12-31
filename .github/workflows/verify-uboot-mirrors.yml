@@ -1,0 +1,49 @@
+name: Verify U-Boot 2025.07 mirrors
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-mirrors:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Download candidates and verify upstream SHA256
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="0f933f6c5a426895bf306e93e6ac53c60870e4b54cda56d95211bec99e63bec7"
+          urls=(
+            "https://ftp-osl.osuosl.org/pub/u-boot/u-boot-2025.07.tar.bz2"
+            "https://mirror.cyberbits.asia/u-boot/u-boot-2025.07.tar.bz2"
+            "https://sources.buildroot.net/u-boot-2025.07.tar.bz2"
+          )
+          mkdir -p "$RUNNER_TEMP/uboot"
+          verified=""
+          for url in "${urls[@]}"; do
+            echo "::group::Testing $url"
+            if curl --fail --location --retry 2 --connect-timeout 15 --max-time 180 "$url" -o "$RUNNER_TEMP/uboot/u-boot-2025.07.tar.bz2"; then
+              actual="$(sha256sum "$RUNNER_TEMP/uboot/u-boot-2025.07.tar.bz2" | awk '{print $1}')"
+              echo "SHA256=$actual"
+              if [[ "$actual" == "$expected" ]]; then
+                echo "VERIFIED_MIRROR=$url" | tee "$RUNNER_TEMP/uboot/verified.txt"
+                verified="$url"
+                echo "::notice::Verified U-Boot mirror: $url"
+                echo "::endgroup::"
+                break
+              fi
+              echo "::warning::Hash mismatch for $url; rejecting this mirror."
+            else
+              echo "::warning::Download failed for $url"
+            fi
+            echo "::endgroup::"
+          done
+          if [[ -z "$verified" ]]; then
+            echo "::error::No mirror delivered the expected U-Boot archive."
+            exit 1
+          fi
+          tar -tjf "$RUNNER_TEMP/uboot/u-boot-2025.07.tar.bz2" >/dev/null
+          echo "Archive integrity and expected SHA256 verified."
