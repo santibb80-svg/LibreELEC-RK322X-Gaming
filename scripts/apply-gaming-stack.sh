@@ -36,4 +36,16 @@ test -f "$UPSTREAM_ROOT/packages/audio/sdl2_mixer/package.mk"
 test -f "$UPSTREAM_ROOT/packages/emulation/retroarch/package.mk"
 test -f "$UPSTREAM_ROOT/packages/emulation/emulationstation/package.mk"
 
+for core in \
+  libretro-fceumm \
+  libretro-gambatte \
+  libretro-mgba \
+  libretro-pcsx-rearmed \
+  libretro-beetle-pce-fast \
+  libretro-blastem \
+  libretro-stella
+do
+  test -f "$UPSTREAM_ROOT/packages/emulation/$core/package.mk"
+done
+
 echo "Gaming stack overlay applied to LibreELEC $ACTUAL_UPSTREAM"
