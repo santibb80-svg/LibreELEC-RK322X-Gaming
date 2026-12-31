@@ -1,7 +1,7 @@
 diff --git a/es-core/src/Paths.cpp b/es-core/src/Paths.cpp
 --- a/es-core/src/Paths.cpp
 +++ b/es-core/src/Paths.cpp
-@@ -31,6 +31,10 @@ Paths::Paths()
+@@ -31,5 +31,9 @@ Paths::Paths()
  #endif
  
  	mEmulationStationPath = getExePath();
