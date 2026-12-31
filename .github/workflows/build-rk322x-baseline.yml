@@ -49,17 +49,17 @@ jobs:
           fi
 
       - name: Stop after preflight unless full build was explicitly selected
-        if: inputs.run_full_build != 'yes'
+        if: inputs.run_full_build != 'yes' && github.event_name != 'push'
         run: |
           echo "Preflight completed. Full build was not requested."
           echo "Re-run this workflow and select run_full_build=yes when ready."
 
       - name: Check out this project
-        if: inputs.run_full_build == 'yes'
+        if: inputs.run_full_build == 'yes' || github.event_name == 'push'
         uses: actions/checkout@v4
 
       - name: Fetch pinned LibreELEC RK322X source
-        if: inputs.run_full_build == 'yes'
+        if: inputs.run_full_build == 'yes' || github.event_name == 'push'
         run: |
           git clone https://github.com/rk-unofficial-cfw/LibreELEC.tv.git upstream
           git -C upstream checkout 2625dcb2dd16af742c351d1c2d36e32e9e3bcd66
@@ -68,11 +68,11 @@ jobs:
           test -f upstream/tools/docker/noble/Dockerfile
 
       - name: Build LibreELEC builder container
-        if: inputs.run_full_build == 'yes'
+        if: inputs.run_full_build == 'yes' || github.event_name == 'push'
         run: docker build --pull -t libreelec upstream/tools/docker/noble
 
       - name: Build RK322X baseline image
-        if: inputs.run_full_build == 'yes'
+        if: inputs.run_full_build == 'yes' || github.event_name == 'push'
         run: |
           docker run --rm --log-driver none \
             -v "$GITHUB_WORKSPACE/upstream:/build" \
@@ -86,7 +86,7 @@ jobs:
             libreelec make image
 
       - name: Upload generated image files
-        if: inputs.run_full_build == 'yes'
+        if: inputs.run_full_build == 'yes' || github.event_name == 'push'
         uses: actions/upload-artifact@v4
         with:
           name: LibreELEC-RK322X-baseline
