@@ -3,6 +3,7 @@ Description=EmulationStation Gaming Frontend
 After=network-online.target systemd-user-sessions.service
 Wants=network-online.target
 Conflicts=getty@tty1.service
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
@@ -15,7 +16,6 @@ ExecStartPre=/bin/sh -c 'test -f /storage/system/.config/retroarch/retroarch.cfg
 ExecStart=/usr/bin/emulationstation --no-splash --no-exit --home /storage/system
 Restart=always
 RestartSec=2
-StartLimitIntervalSec=0
 TimeoutStopSec=10
 TTYPath=/dev/tty1
 StandardInput=tty
