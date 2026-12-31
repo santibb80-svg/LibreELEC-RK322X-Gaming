@@ -65,17 +65,17 @@ The reference build script pins RetroArch commit `787226644cca71125301c9d2154505
 The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinned to commit `af8667cdcd22f62e54f6144b532b45c0a428ae75`. It is preferable to the RetroPie branch for this LibreELEC base because it uses FFmpeg for video playback and its image path does not require the separate VLC and FreeImage packages. It still needs SDL2_mixer, FFmpeg, FreeType, CURL, RapidJSON, pugixml and ALSA; these are either already packaged by LibreELEC or are added as explicit dependencies below.
 
 - SDL2 `2.30.12`, tag commit `8236e01a9f758d15927624925c6043f84d8a261f`, SHA256 `560da2e54dd8af933e35bd08fb1b6cf80d4f6938c67710fecf13b7e9bdd6c47e`.
-- SDL2_mixer `2.8.0`, tag commit `a37e09f85d321a13dfcf0d4432827ee09beeb623`, SHA256 `1146f00815c8ad22c3d48fbe31ae23dc5997936ebf30b4b3aeab6eab7ea1db3e`. Initial recipe keeps WAVE support only and disables optional codec libraries; broader music formats can be added later.
+- SDL2_mixer `2.8.0`, tag commit `a37e09f85d321a13dfcf0d4432827ee09beeb623`, SHA256 `1146f00815c8ad22c3d48fbe31ae23dc5997936ebf30b4b3aeab6eab7ea1db3e`. Initial recipe keeps WAVE support only and disables optional codec libraries; OGG/MP3 music and sound effects are not enabled yet.
 - EmulationStation commit `af8667cdcd22f62e54f6144b532b45c0a428ae75`, SHA256 `971ca2586ce72b01f4d1c84bfc35da8766fb22f69057ec6ed0d6fd7da62e3ef0`.
 - Experimental recipes: `packages/graphics/sdl2/package.mk`, `packages/audio/sdl2_mixer/package.mk`, and `packages/emulation/emulationstation/package.mk`.
-- The EmulationStation package installs its resource tree, a seven-system `es_systems.cfg`, a first-boot settings seed, and a systemd service for direct KMS startup on tty1.
+- The EmulationStation package installs its resource tree, a seven-system `es_systems.cfg`, a first-boot settings seed, and a systemd service for direct KMS startup on tty1. No third-party theme is bundled in this first pass.
 - The service stores writable state under `/storage/system` and creates ROM directories under `/storage/roms`. `LoadEmptySystems=true` makes the platform list visible before ROMs are copied.
 - `HideWindow=true` is set so EmulationStation deinitializes its renderer before launching RetroArch and reinitializes it when the game exits; this is the source-level DRM/KMS handoff used by this fork.
-- The RK322X options patch selects `MEDIACENTER="emulationstation"`, so the virtual mediacenter package depends on this frontend instead of Kodi.
+- The RK322X options patch selects `MEDIACENTER="emulationstation"`, so the virtual mediacenter package is configured to depend on this frontend instead of Kodi. The final image has not yet been built to confirm the resulting package closure.
 - `scripts/apply-gaming-stack.sh` overlays the four package directories into the pinned LibreELEC checkout and applies the RK322X mediacenter patch.
 - SDL2 is configured for KMSDRM + GBM/EGL + GLES, ALSA and udev; X11, Wayland and desktop OpenGL are disabled.
 - EmulationStation is configured for GLES2, system pugixml, no CEC, no Kodi menu, no PulseAudio and no TTS.
-- GitHub Actions checks passed: source pins and archive hashes (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)); SDL2 KMSDRM/GBM/EGL/GLES configuration, SDL2_mixer configuration, EmulationStation GLES2 configuration, XML validation, patch applicability, and overlay application (run [53000023991](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/53000023991)).
+- GitHub Actions checks passed: source pins and archive hashes (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)); SDL2 KMSDRM/GBM/EGL/GLES configuration, SDL2_mixer configuration, EmulationStation GLES2 configuration, XML validation, patch applicability, and overlay application (run [53000311889](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/53000311889)).
 - These are Ubuntu host-side CMake configure checks and source/overlay checks. No ARM package has been compiled and no image has been built or boot-tested.
 
 ### Stage 1 — source and dependency audit
