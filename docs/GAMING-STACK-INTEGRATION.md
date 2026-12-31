@@ -1,6 +1,6 @@
 # Gaming stack integration plan — RK322X
 
-Status: **design and source-audit stage**. This branch is intentionally separate from `main`.
+Status: **source audit and experimental package stage**. This branch is intentionally separate from `main`.
 No image has been built from these changes and no hardware compatibility is claimed.
 
 ## Upstream base
@@ -54,7 +54,7 @@ The reference build script pins RetroArch commit `787226644cca71125301c9d2154505
 
 - Source archive: `https://github.com/libretro/RetroArch/archive/787226644cca71125301c9d2154505720ffe530c.tar.gz`
 - Verified archive SHA256: `faac8d73ad203e1e3c1dacccc3503e90da76e8e5c06127869469dab70cf9516a`
-- GitHub Actions patch applicability check: passed (run [52994111562](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52994111562)).
+- GitHub Actions patch applicability and configure-option checks: passed (run [52994801012](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52994801012)).
 - Experimental package recipe: `packages/emulation/retroarch/package.mk`.
 - The package has not yet been compiled in the LibreELEC build system.
 
@@ -70,11 +70,12 @@ The reference build script pins RetroArch commit `787226644cca71125301c9d2154505
 - [ ] Audit Kodi-free package dependency closure and systemd boot integration.
 
 ### Stage 2 — isolated package recipes
-- Add SDL2 with the minimum required KMSDRM/GBM/EGL support.
-- Add a pinned RetroArch KMS/GLES2 recipe, then apply the RGB565 patch only after a clean applicability check.
-- Add a pinned EmulationStation recipe.
-- Select and install only the required Libretro cores, independently of Kodi game add-ons.
-- Add a systemd service and launcher with safe DRM-master handoff and recovery.
+- [x] Add an experimental pinned RetroArch KMS/GLES2 recipe and its Lima patch.
+- [ ] Build and validate that recipe inside the LibreELEC package environment.
+- [ ] Add SDL2 with the minimum required KMSDRM/GBM/EGL support.
+- [ ] Add a pinned EmulationStation recipe.
+- [ ] Select and install only the required Libretro cores, independently of Kodi game add-ons.
+- [ ] Add a systemd service and launcher with safe DRM-master handoff and recovery.
 
 ### Stage 3 — board safety and image
 - Review the R29 Device Tree and CPU operating points for the user's RK3228A board.
