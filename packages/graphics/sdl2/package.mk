@@ -3,7 +3,7 @@
 
 PKG_NAME="sdl2"
 PKG_VERSION="2.30.12"
-PKG_SHA256="TO_BE_FILLED_BY_CI"
+PKG_SHA256="560da2e54dd8af933e35bd08fb1b6cf80d4f6938c67710fecf13b7e9bdd6c47e"
 PKG_LICENSE="Zlib"
 PKG_SITE="https://www.libsdl.org/"
 PKG_URL="https://github.com/libsdl-org/SDL/archive/refs/tags/release-${PKG_VERSION}.tar.gz"
