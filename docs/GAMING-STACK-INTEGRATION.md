@@ -75,7 +75,7 @@ The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinne
 - `scripts/apply-gaming-stack.sh` overlays the four package directories into the pinned LibreELEC checkout and applies the RK322X mediacenter patch.
 - SDL2 is configured for KMSDRM + GBM/EGL + GLES, ALSA and udev; X11, Wayland and desktop OpenGL are disabled.
 - EmulationStation is configured for GLES2, system pugixml, no CEC, no Kodi menu, no PulseAudio and no TTS.
-- GitHub Actions checks passed: source pins and archive hashes (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)); SDL2 KMSDRM/GBM/EGL/GLES configuration, SDL2_mixer configuration, EmulationStation GLES2 configuration, XML validation, patch applicability, and overlay application (run [53000311889](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/53000311889)).
+- GitHub Actions checks passed: source pins and archive hashes (run [52997011993](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52997011993)); SDL2 KMSDRM/GBM/EGL/GLES configuration, SDL2_mixer configuration, EmulationStation GLES2 configuration, XML validation, patch applicability, and overlay application (run [53000554169](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/53000554169)).
 - These are Ubuntu host-side CMake configure checks and source/overlay checks. No ARM package has been compiled and no image has been built or boot-tested.
 
 ### Stage 1 — source and dependency audit
