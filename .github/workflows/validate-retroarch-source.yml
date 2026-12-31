@@ -76,7 +76,7 @@ jobs:
             https://github.com/libretro/RetroArch/archive/787226644cca71125301c9d2154505720ffe530c.tar.gz \
             --output retroarch-source.tar.gz
           sha256sum retroarch-source.tar.gz
-          curl --fail --location --retry 3 \\
-            https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.30.12.tar.gz \\
+          curl --fail --location --retry 3 \
+            https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.30.12.tar.gz \
             --output sdl2-source.tar.gz
           sha256sum sdl2-source.tar.gz
