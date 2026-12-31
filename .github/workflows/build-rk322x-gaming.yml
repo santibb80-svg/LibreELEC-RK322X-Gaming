@@ -1,0 +1,87 @@
+name: Build LibreELEC RK322X Gaming image
+
+on:
+  push:
+    branches:
+      - dev/gaming-stack
+    paths:
+      - ".github/workflows/build-rk322x-gaming.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rk322x-gaming-image
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    steps:
+      - name: Check runner resources
+        run: |
+          set -euo pipefail
+          df -h /
+          free -h
+          available_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+          available_gb=$((available_kb / 1024 / 1024))
+          echo "Available disk space: ${available_gb} GiB"
+          if [ "$available_gb" -lt 50 ]; then
+            echo "::error::At least 50 GiB free disk space is required."
+            exit 1
+          fi
+
+      - name: Checkout gaming integration
+        uses: actions/checkout@v4
+        with:
+          ref: dev/gaming-stack
+
+      - name: Fetch pinned LibreELEC RK322X source
+        run: |
+          set -euxo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/rk-unofficial-cfw/LibreELEC.tv.git upstream
+          git -C upstream checkout --detach 2625dcb2dd16af742c351d1c2d36e32e9e3bcd66
+          git -C upstream log -1 --format='Upstream commit: %H%nCommit date: %cI%nSubject: %s'
+          test -f upstream/projects/Rockchip/devices/RK322X/README.md
+          test -f upstream/tools/docker/noble/Dockerfile
+
+      - name: Apply EmulationStation, RetroArch and U-Boot mirror integration
+        run: |
+          set -euxo pipefail
+          bash scripts/apply-gaming-stack.sh upstream
+          grep -Fq 'MEDIACENTER="emulationstation"' upstream/projects/Rockchip/devices/RK322X/options
+          grep -Fq 'https://ftp-osl.osuosl.org/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2' upstream/packages/tools/u-boot/package.mk
+          grep -Fq 'PKG_SHA256="0f933f6c5a426895bf306e93e6ac53c60870e4b54cda56d95211bec99e63bec7"' upstream/packages/tools/u-boot/package.mk
+          ! grep -q 'MEDIACENTER="kodi"' upstream/projects/Rockchip/devices/RK322X/options
+
+      - name: Build LibreELEC builder container
+        run: docker build --pull -t libreelec upstream/tools/docker/noble
+
+      - name: Build RK322X Gaming image
+        run: |
+          set -euxo pipefail
+          docker run --rm --log-driver none \
+            -v "$GITHUB_WORKSPACE/upstream:/build" \
+            -w /build \
+            -e BUILDER_NAME=github-actions \
+            -e BUILD_PERIODIC=nightly \
+            -e PROJECT=Rockchip \
+            -e DEVICE=RK322X \
+            -e ARCH=arm \
+            -e UBOOT_SYSTEM=rk322x \
+            libreelec make image
+
+      - name: Upload generated image files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LibreELEC-RK322X-Gaming
+          path: |
+            upstream/target/*.img
+            upstream/target/*.img.gz
+            upstream/target/*.tar
+            upstream/target/*.tar.gz
+          if-no-files-found: warn
+          retention-days: 7
