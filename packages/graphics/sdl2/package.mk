@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # LibreELEC package recipe — experimental, CI source-validated only.
 
-PKG_NAME="SDL2"
+PKG_NAME="sdl2"
 PKG_VERSION="2.30.12"
 PKG_SHA256="TO_BE_FILLED_BY_CI"
 PKG_LICENSE="Zlib"
@@ -36,4 +36,5 @@ PKG_CMAKE_OPTS_TARGET="-DSDL_SHARED=ON \
                        -DSDL_FUSIONSOUND=OFF \
                        -DSDL_LIBSAMPLERATE=OFF \
                        -DSDL_TEST=OFF \
+                       -DSDL_TEST=OFF \\
                        -DSDL_INSTALL_TESTS=OFF"
