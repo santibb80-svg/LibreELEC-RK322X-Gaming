@@ -23,7 +23,6 @@ PKG_CONFIGURE_OPTS_TARGET="--prefix=/usr \
                            --enable-alsa \
                            --enable-udev \
                            --enable-freetype \
-                           --enable-fontconfig \
                            --enable-neon \
                            --enable-floathard \
                            --disable-opengl \
