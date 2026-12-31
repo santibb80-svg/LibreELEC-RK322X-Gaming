@@ -29,6 +29,37 @@ jobs:
       - name: Checkout integration branch
         uses: actions/checkout@v4
 
+      - name: Verify U-Boot 2025.07 alternate mirrors
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected="0f933f6c5a426895bf306e93e6ac53c60870e4b54cda56d95211bec99e63bec7"
+          urls=(
+            "https://ftp-osl.osuosl.org/pub/u-boot/u-boot-2025.07.tar.bz2"
+            "https://mirror.cyberbits.asia/u-boot/u-boot-2025.07.tar.bz2"
+            "https://sources.buildroot.net/u-boot-2025.07.tar.bz2"
+          )
+          for url in "${urls[@]}"; do
+            echo "::group::Testing $url"
+            if curl --fail --location --retry 2 --connect-timeout 15 --max-time 180 "$url" -o "$RUNNER_TEMP/u-boot-2025.07.tar.bz2"; then
+              actual="$(sha256sum "$RUNNER_TEMP/u-boot-2025.07.tar.bz2" | awk '{print $1}')"
+              echo "SHA256=$actual"
+              if [[ "$actual" == "$expected" ]]; then
+                tar -tjf "$RUNNER_TEMP/u-boot-2025.07.tar.bz2" >/dev/null
+                echo "::notice::Verified U-Boot mirror: $url"
+                echo "UBOOT_MIRROR=$url" >> "$GITHUB_ENV"
+                echo "::endgroup::"
+                exit 0
+              fi
+              echo "::warning::Hash mismatch; rejecting $url"
+            else
+              echo "::warning::Download failed: $url"
+            fi
+            echo "::endgroup::"
+          done
+          echo "::error::No tested mirror returned the expected U-Boot archive."
+          exit 1
+
       - name: Install configure-test dependencies
         run: |
           set -euxo pipefail
