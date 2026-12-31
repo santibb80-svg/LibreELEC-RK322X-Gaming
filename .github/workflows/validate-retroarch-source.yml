@@ -101,7 +101,7 @@ jobs:
           test -f LICENSE.md
           echo "EMULATIONSTATION_GLES2_DEPENDENCIES=OK"
 
-      - name: Configure EmulationStation against system development libraries
+      - name: Configure SDL2, SDL2_mixer and EmulationStation
         run: |
           set -euxo pipefail
           sudo apt-get update
@@ -109,22 +109,29 @@ jobs:
             libcurl4-openssl-dev libavformat-dev libavcodec-dev libswscale-dev \
             libswresample-dev libavutil-dev rapidjson-dev libasound2-dev \
             libegl1-mesa-dev libgles2-mesa-dev libpugixml-dev libudev-dev libdrm-dev libgbm-dev
-          cmake -S sdl2 -B sdl2-build \\
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-prefix" \\
-            -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_KMSDRM=ON -DSDL_KMSDRM_SHARED=OFF \\
-            -DSDL_OPENGLES=ON -DSDL_OPENGL=OFF -DSDL_ALSA=ON -DSDL_LIBUDEV=ON -DSDL_HIDAPI=ON \\
-            -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_RPI=OFF -DSDL_VIVANTE=OFF \\
-            -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF -DSDL_JACK=OFF -DSDL_ESD=OFF \\
-            -DSDL_ARTS=OFF -DSDL_NAS=OFF -DSDL_SNDIO=OFF -DSDL_FUSIONSOUND=OFF \\
+          cmake -S sdl2 -B sdl2-build \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-prefix" \
+            -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_KMSDRM=ON -DSDL_KMSDRM_SHARED=OFF \
+            -DSDL_OPENGLES=ON -DSDL_OPENGL=OFF -DSDL_ALSA=ON -DSDL_LIBUDEV=ON -DSDL_HIDAPI=ON \
+            -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_RPI=OFF -DSDL_VIVANTE=OFF \
+            -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF -DSDL_JACK=OFF -DSDL_ESD=OFF \
+            -DSDL_ARTS=OFF -DSDL_NAS=OFF -DSDL_SNDIO=OFF -DSDL_FUSIONSOUND=OFF \
             -DSDL_LIBSAMPLERATE=OFF -DSDL_TEST=OFF -DSDL_INSTALL_TESTS=OFF
-          grep -q '^SDL_KMSDRM:BOOL=ON -B emulationstation-build \
+          grep -q "^SDL_KMSDRM:BOOL=ON$" sdl2-build/CMakeCache.txt
+          cmake -S sdl2_mixer -B sdl2-mixer-build \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-mixer-prefix" \
+            -DBUILD_SHARED_LIBS=ON -DSDL2MIXER_INSTALL=ON -DSDL2MIXER_SAMPLES=OFF \
+            -DSDL2MIXER_CMD=OFF -DSDL2MIXER_VENDORED=OFF -DSDL2MIXER_FLAC=OFF \
+            -DSDL2MIXER_GME=OFF -DSDL2MIXER_MOD=OFF -DSDL2MIXER_MP3=OFF \
+            -DSDL2MIXER_MIDI=OFF -DSDL2MIXER_OPUS=OFF -DSDL2MIXER_VORBIS=OFF \
+            -DSDL2MIXER_WAVE=ON -DSDL2MIXER_WAVPACK=OFF
+          cmake -S emulationstation -B emulationstation-build \
             -DCMAKE_BUILD_TYPE=Release \
             -DGLES=OFF -DGLES2=ON -DGLES3=OFF -DGL=OFF \
             -DCEC=OFF -DBCM=OFF -DBATOCERA=OFF -DRETROBAT=OFF \
             -DDISABLE_KODI=ON -DENABLE_PULSE=OFF -DENABLE_TTS=OFF \
             -DENABLE_FILEMANAGER=OFF -DRPI=OFF -DUSE_SYSTEM_PUGIXML=ON
-          echo "EMULATIONSTATION_CMAKE_CONFIGURE=OK"
-
+          echo "SDL2_KMSDRM_AND_EMULATIONSTATION_CMAKE_CONFIGURE=OK"
       - name: Calculate source archive SHA256
         run: |
           set -euxo pipefail
