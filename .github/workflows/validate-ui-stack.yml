@@ -1,0 +1,79 @@
+name: Validate SDL2 KMS and EmulationStation
+
+on:
+  push:
+    branches:
+      - dev/gaming-stack
+    paths:
+      - "packages/graphics/sdl2/package.mk"
+      - "packages/audio/sdl2_mixer/package.mk"
+      - "packages/emulation/emulationstation/package.mk"
+      - ".github/workflows/validate-ui-stack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  configure-ui-stack:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout integration branch
+        uses: actions/checkout@v4
+
+      - name: Install configure-test dependencies
+        run: |
+          set -euxo pipefail
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config git libfreetype6-dev libsdl2-dev libsdl2-mixer-dev \
+            libcurl4-openssl-dev libavformat-dev libavcodec-dev libswscale-dev \
+            libswresample-dev libavutil-dev rapidjson-dev libasound2-dev \
+            libegl1-mesa-dev libgles2-mesa-dev libpugixml-dev libudev-dev libdrm-dev libgbm-dev
+
+      - name: Fetch pinned SDL2, mixer and EmulationStation
+        run: |
+          set -euxo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL.git sdl2
+          git -C sdl2 checkout --detach 8236e01a9f758d15927624925c6043f84d8a261f
+          git clone --filter=blob:none --no-checkout https://github.com/libsdl-org/SDL_mixer.git sdl2_mixer
+          git -C sdl2_mixer checkout --detach a37e09f85d321a13dfcf0d4432827ee09beeb623
+          git clone --filter=blob:none --no-checkout https://github.com/batocera-linux/batocera-emulationstation.git emulationstation
+          git -C emulationstation checkout --detach af8667cdcd22f62e54f6144b532b45c0a428ae75
+
+      - name: Configure SDL2 with KMSDRM, GBM and GLES
+        run: |
+          set -euxo pipefail
+          cmake -S sdl2 -B sdl2-build \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-prefix" \
+            -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_KMSDRM=ON -DSDL_KMSDRM_SHARED=OFF \
+            -DSDL_OPENGLES=ON -DSDL_OPENGL=OFF -DSDL_ALSA=ON -DSDL_LIBUDEV=ON -DSDL_HIDAPI=ON \
+            -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_RPI=OFF -DSDL_VIVANTE=OFF \
+            -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF -DSDL_JACK=OFF -DSDL_ESD=OFF \
+            -DSDL_ARTS=OFF -DSDL_NAS=OFF -DSDL_SNDIO=OFF -DSDL_FUSIONSOUND=OFF \
+            -DSDL_LIBSAMPLERATE=OFF -DSDL_TEST=OFF -DSDL_INSTALL_TESTS=OFF
+          grep -q "^SDL_KMSDRM:BOOL=ON$" sdl2-build/CMakeCache.txt
+
+      - name: Configure minimal SDL2_mixer
+        run: |
+          set -euxo pipefail
+          cmake -S sdl2_mixer -B sdl2-mixer-build \
+            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-mixer-prefix" \
+            -DBUILD_SHARED_LIBS=ON -DSDL2MIXER_INSTALL=ON -DSDL2MIXER_SAMPLES=OFF \
+            -DSDL2MIXER_CMD=OFF -DSDL2MIXER_VENDORED=OFF -DSDL2MIXER_FLAC=OFF \
+            -DSDL2MIXER_GME=OFF -DSDL2MIXER_MOD=OFF -DSDL2MIXER_MP3=OFF \
+            -DSDL2MIXER_MIDI=OFF -DSDL2MIXER_OPUS=OFF -DSDL2MIXER_VORBIS=OFF \
+            -DSDL2MIXER_WAVE=ON -DSDL2MIXER_WAVPACK=OFF
+
+      - name: Configure EmulationStation GLES2 frontend
+        run: |
+          set -euxo pipefail
+          cmake -S emulationstation -B emulationstation-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGLES=OFF -DGLES2=ON -DGLES3=OFF -DGL=OFF \
+            -DCEC=OFF -DBCM=OFF -DBATOCERA=OFF -DRETROBAT=OFF \
+            -DDISABLE_KODI=ON -DENABLE_PULSE=OFF -DENABLE_TTS=OFF \
+            -DENABLE_FILEMANAGER=OFF -DRPI=OFF -DUSE_SYSTEM_PUGIXML=ON
+
+      - name: Report configure checks
+        run: echo "SDL2 KMSDRM/GLES, SDL2_mixer and EmulationStation GLES2 configure checks passed."
