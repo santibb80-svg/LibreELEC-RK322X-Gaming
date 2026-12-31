@@ -1,0 +1,50 @@
+name: Inspect LibreELEC RK322X source
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/inspect-upstream.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out this project
+        uses: actions/checkout@v4
+
+      - name: Check runner resources
+        run: |
+          echo "Runner disk space:"
+          df -h /
+          echo "Available memory:"
+          free -h
+
+      - name: Fetch LibreELEC RK322X source
+        run: |
+          git clone --depth 1 --branch libreelec-12.2-rk322x \
+            https://github.com/rk-unofficial-cfw/LibreELEC.tv.git upstream
+          git -C upstream log -1 --format='Upstream commit: %H%nCommit date: %cI%nSubject: %s'
+
+      - name: Verify RK322X build definitions
+        run: |
+          test -f upstream/projects/Rockchip/devices/RK322X/README.md
+          test -f upstream/projects/Rockchip/devices/RK322X/options
+          test -f upstream/projects/Rockchip/devices/RK322X/bootloader/config
+          grep -n 'PROJECT=Rockchip' upstream/projects/Rockchip/devices/RK322X/README.md
+          echo "RK322X build definitions found."
+
+      - name: Report build capacity
+        run: |
+          available_kb=$(df -Pk / | awk 'NR==2 {print $4}')
+          available_gb=$((available_kb / 1024 / 1024))
+          echo "Available root filesystem space: ${available_gb} GiB"
+          if [ "$available_gb" -lt 40 ]; then
+            echo "::warning::Runner has less than 40 GiB free. A full LibreELEC build may need a larger disk or a different runner."
+          fi
