@@ -43,7 +43,7 @@ Useful findings to adapt, not copy blindly:
 1. EmulationStation uses SDL2 and its own GLES2 context on KMS/GBM.
 2. RetroArch is built with its native KMS video driver and GLES2; desktop OpenGL, X11, Wayland, Vulkan and SDL2 video are disabled.
 3. Its Lima RGB565 workaround is a small patch against RetroArch commit `7872266`. The patch is stored in this branch for review and must be checked against the exact source before use.
-4. EmulationStation and RetroArch must hand off DRM master cleanly. The game launcher pauses/stops ES before starting RetroArch and restores ES afterwards.
+4. EmulationStation must release DRM master before RetroArch starts. This fork's `FileData::launchGame()` deinitializes the renderer when `HideWindow=true` and reinitializes it after the emulator exits; the integration seeds that setting.
 5. The reference reports an ARMv7 Cortex-A7/Mali-400 system, but its results do not prove performance on every RK322X board.
 
 ## Integration work plan
@@ -56,7 +56,7 @@ The reference build script pins RetroArch commit `787226644cca71125301c9d2154505
 - Verified archive SHA256: `faac8d73ad203e1e3c1dacccc3503e90da76e8e5c06127869469dab70cf9516a`
 - GitHub Actions patch applicability and configure-option checks: passed (run [52994801012](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52994801012)).
 - Experimental package recipe: `packages/emulation/retroarch/package.mk`.
-- The recipe selects seven existing LibreELEC cores with permissive/open-source licenses: FCEUmm (NES), Gambatte (GB/GBC), mGBA (GBA), PCSX-ReARMed (PS1), Beetle PCE Fast (PC Engine), BlastEm (Mega Drive/Genesis), and Stella (Atari 2600).
+- The recipe selects seven existing LibreELEC cores with redistributable open-source licenses (GPLv2/GPLv3/MPLv2): FCEUmm (NES), Gambatte (GB/GBC), mGBA (GBA), PCSX-ReARMed (PS1), Beetle PCE Fast (PC Engine), BlastEm (Mega Drive/Genesis), and Stella (Atari 2600).
 - The core recipes normally populate the build sysroot for Kodi add-ons. RetroArch's install step explicitly copies those shared objects into `/usr/lib/libretro` for standalone use.
 - The package has not yet been compiled in the LibreELEC ARM build system.
 
@@ -97,7 +97,7 @@ The frontend candidate is the MIT-licensed Batocera EmulationStation fork, pinne
 - [x] Add experimental SDL2 KMSDRM/GLES2 and SDL2_mixer recipes.
 - [x] Add a pinned Batocera EmulationStation GLES2 recipe.
 - [ ] Build and validate these packages inside the LibreELEC package environment.
-- [ ] Select and install only the required Libretro cores, independently of Kodi game add-ons.
+- [x] Select seven Libretro cores and copy their shared objects into `/usr/lib/libretro`, independently of Kodi game add-ons.
 - [x] Add a systemd service and configure EmulationStation's renderer deinitialization for DRM-master handoff.
 - [ ] Verify the ES-to-RetroArch handoff and recovery on the actual RK322X board.
 
