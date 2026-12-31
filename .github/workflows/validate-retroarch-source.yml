@@ -41,14 +41,14 @@ jobs:
           for option in \
             --enable-kms --enable-opengles --enable-alsa --enable-udev \
             --enable-freetype --enable-neon --enable-floathard \
-            --disable-opengl --disable-opengl1 --disable-opengl-core \
+            --disable-opengl --disable-opengl1 --disable-opengl_core \
             --disable-vulkan --disable-x11 --disable-wayland \
             --disable-sdl --disable-sdl2 --disable-sdl3 \
             --disable-pulse --disable-pipewire --disable-jack --disable-oss \
             --disable-audioio --disable-ffmpeg --disable-v4l2 \
             --disable-discord --disable-qt --disable-mcp \
-            --disable-online-updater --disable-update-cores \
-            --disable-update-core-info --disable-update-assets
+            --disable-online_updater --disable-update_cores \
+            --disable-update_core_info --disable-update_assets
           do
             grep -Fq -- "$option" configure-help.txt
           done
