@@ -36,5 +36,4 @@ PKG_CMAKE_OPTS_TARGET="-DSDL_SHARED=ON \
                        -DSDL_FUSIONSOUND=OFF \
                        -DSDL_LIBSAMPLERATE=OFF \
                        -DSDL_TEST=OFF \
-                       -DSDL_TEST=OFF \\
                        -DSDL_INSTALL_TESTS=OFF"
