@@ -48,6 +48,16 @@ Useful findings to adapt, not copy blindly:
 
 ## Integration work plan
 
+### RetroArch source pin and patch validation
+
+The reference build script pins RetroArch commit `787226644cca71125301c9d2154505720ffe530c`. Although the reference README describes the binary as RetroArch 1.22.2, this commit is **not** the `v1.22.2` tag; the release tag points to `69a4f0ea1e8aaf442ae485f8e2f7b31a1776576`. The Lima patch applies to the pinned commit, so the experimental recipe uses the exact commit rather than silently mixing the patch with the release tag.
+
+- Source archive: `https://github.com/libretro/RetroArch/archive/787226644cca71125301c9d2154505720ffe530c.tar.gz`
+- Verified archive SHA256: `faac8d73ad203e1e3c1dacccc3503e90da76e8e5c06127869469dab70cf9516a`
+- GitHub Actions patch applicability check: passed (run [52994111562](https://github.com/santibb80-svg/LibreELEC-RK322X-Gaming/actions/runs/52994111562)).
+- Experimental package recipe: `packages/emulation/retroarch/package.mk`.
+- The package has not yet been compiled in the LibreELEC build system.
+
 ### Stage 1 — source and dependency audit
 - [x] Pin and inspect LibreELEC upstream branch.
 - [x] Record Mesa, libdrm, kernel and RK322X graphics configuration.
@@ -55,6 +65,8 @@ Useful findings to adapt, not copy blindly:
 - [x] Inspect RetroBox KMS/GLES2 build and RGB565 patch.
 - [ ] Identify a maintained EmulationStation source/fork and its exact SDL2, DRM, GBM, EGL and input dependencies.
 - [ ] Confirm whether SDL2 can be added cleanly to this LibreELEC tree, including KMSDRM support.
+- [x] Add an experimental RetroArch KMS/GLES2 recipe pinned to the patch-compatible commit.
+- [x] Validate the Lima patch against the exact pinned source commit.
 - [ ] Audit Kodi-free package dependency closure and systemd boot integration.
 
 ### Stage 2 — isolated package recipes
