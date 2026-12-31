@@ -1,6 +1,11 @@
 name: Verify U-Boot 2025.07 mirrors
 
 on:
+  push:
+    branches:
+      - dev/gaming-stack
+    paths:
+      - ".github/workflows/verify-uboot-mirrors.yml"
   workflow_dispatch:
 
 permissions:
