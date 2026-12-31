@@ -101,64 +101,14 @@ jobs:
           test -f LICENSE.md
           echo "EMULATIONSTATION_GLES2_DEPENDENCIES=OK"
 
-      - name: Configure SDL2, SDL2_mixer and EmulationStation
+      - name: Configure EmulationStation against system development libraries
         run: |
           set -euxo pipefail
           sudo apt-get update
           sudo apt-get install -y cmake pkg-config libfreetype6-dev libsdl2-dev libsdl2-mixer-dev \
             libcurl4-openssl-dev libavformat-dev libavcodec-dev libswscale-dev \
             libswresample-dev libavutil-dev rapidjson-dev libasound2-dev \
-            libegl1-mesa-dev libgles2-mesa-dev libpugixml-dev libudev-dev libdrm-dev libgbm-dev
-          cmake -S sdl2 -B sdl2-build \
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-prefix" \
-            -DSDL_SHARED=ON -DSDL_STATIC=OFF -DSDL_KMSDRM=ON -DSDL_KMSDRM_SHARED=OFF \
-            -DSDL_OPENGLES=ON -DSDL_OPENGL=OFF -DSDL_ALSA=ON -DSDL_LIBUDEV=ON -DSDL_HIDAPI=ON \
-            -DSDL_X11=OFF -DSDL_WAYLAND=OFF -DSDL_RPI=OFF -DSDL_VIVANTE=OFF \
-            -DSDL_PULSEAUDIO=OFF -DSDL_PIPEWIRE=OFF -DSDL_JACK=OFF -DSDL_ESD=OFF \
-            -DSDL_ARTS=OFF -DSDL_NAS=OFF -DSDL_SNDIO=OFF -DSDL_FUSIONSOUND=OFF \
-            -DSDL_LIBSAMPLERATE=OFF -DSDL_TEST=OFF -DSDL_INSTALL_TESTS=OFF
-          grep -q "^SDL_KMSDRM:BOOL=ON$" sdl2-build/CMakeCache.txt
-          cmake -S sdl2_mixer -B sdl2-mixer-build \
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-mixer-prefix" \
-            -DBUILD_SHARED_LIBS=ON -DSDL2MIXER_INSTALL=ON -DSDL2MIXER_SAMPLES=OFF \
-            -DSDL2MIXER_CMD=OFF -DSDL2MIXER_VENDORED=OFF -DSDL2MIXER_FLAC=OFF \
-            -DSDL2MIXER_GME=OFF -DSDL2MIXER_MOD=OFF -DSDL2MIXER_MP3=OFF \
-            -DSDL2MIXER_MIDI=OFF -DSDL2MIXER_OPUS=OFF -DSDL2MIXER_VORBIS=OFF \
-            -DSDL2MIXER_WAVE=ON -DSDL2MIXER_WAVPACK=OFF
-          cmake -S emulationstation -B emulationstation-build \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DGLES=OFF -DGLES2=ON -DGLES3=OFF -DGL=OFF \
-            -DCEC=OFF -DBCM=OFF -DBATOCERA=OFF -DRETROBAT=OFF \
-            -DDISABLE_KODI=ON -DENABLE_PULSE=OFF -DENABLE_TTS=OFF \
-            -DENABLE_FILEMANAGER=OFF -DRPI=OFF -DUSE_SYSTEM_PUGIXML=ON
-          echo "SDL2_KMSDRM_AND_EMULATIONSTATION_CMAKE_CONFIGURE=OK"
-      - name: Calculate source archive SHA256
-        run: |
-          set -euxo pipefail
-          curl --fail --location --retry 3 \
-            https://github.com/libretro/RetroArch/archive/787226644cca71125301c9d2154505720ffe530c.tar.gz \
-            --output retroarch-source.tar.gz
-          sha256sum retroarch-source.tar.gz
-          curl --fail --location --retry 3 \
-            https://github.com/libsdl-org/SDL/archive/refs/tags/release-2.30.12.tar.gz \
-            --output sdl2-source.tar.gz
-          sha256sum sdl2-source.tar.gz
-          curl --fail --location --retry 3 \
-            https://github.com/libsdl-org/SDL_mixer/archive/refs/tags/release-2.8.0.tar.gz \
-            --output sdl2-mixer-source.tar.gz
-          sha256sum sdl2-mixer-source.tar.gz
-          curl --fail --location --retry 3 \
-            https://github.com/batocera-linux/batocera-emulationstation/archive/af8667cdcd22f62e54f6144b532b45c0a428ae75.tar.gz \
-            --output emulationstation-source.tar.gz
-          sha256sum emulationstation-source.tar.gz
- sdl2-build/CMakeCache.txt
-          cmake -S sdl2_mixer -B sdl2-mixer-build \\
-            -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$RUNNER_TEMP/sdl2-mixer-prefix" \\
-            -DBUILD_SHARED_LIBS=ON -DSDL2MIXER_INSTALL=ON -DSDL2MIXER_SAMPLES=OFF \\
-            -DSDL2MIXER_CMD=OFF -DSDL2MIXER_VENDORED=OFF -DSDL2MIXER_FLAC=OFF \\
-            -DSDL2MIXER_GME=OFF -DSDL2MIXER_MOD=OFF -DSDL2MIXER_MP3=OFF \\
-            -DSDL2MIXER_MIDI=OFF -DSDL2MIXER_OPUS=OFF -DSDL2MIXER_VORBIS=OFF \\
-            -DSDL2MIXER_WAVE=ON -DSDL2MIXER_WAVPACK=OFF
+            libegl1-mesa-dev libgles2-mesa-dev libpugixml-dev libudev-dev
           cmake -S emulationstation -B emulationstation-build \
             -DCMAKE_BUILD_TYPE=Release \
             -DGLES=OFF -DGLES2=ON -DGLES3=OFF -DGL=OFF \
