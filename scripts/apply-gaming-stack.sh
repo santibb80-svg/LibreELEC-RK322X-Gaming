@@ -30,8 +30,17 @@ cp -a "$ROOT/packages/emulation/emulationstation" "$UPSTREAM_ROOT/packages/emula
 git -C "$UPSTREAM_ROOT" apply --check "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
 git -C "$UPSTREAM_ROOT" apply "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
 
-git -C "$UPSTREAM_ROOT" apply --check "$ROOT/patches/0002-u-boot-osuosl-mirror.patch"
-git -C "$UPSTREAM_ROOT" apply "$ROOT/patches/0002-u-boot-osuosl-mirror.patch"
+python3 - "$UPSTREAM_ROOT/packages/tools/u-boot/package.mk" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+content = path.read_text()
+old = 'PKG_URL="https://ftp.denx.de/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2"'
+new = 'PKG_URL="https://ftp-osl.osuosl.org/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2"'
+if content.count(old) != 1:
+    raise SystemExit("Expected exactly one original U-Boot source URL")
+path.write_text(content.replace(old, new))
+PY
 
 grep -Fq 'MEDIACENTER="emulationstation"' "$UPSTREAM_ROOT/projects/Rockchip/devices/RK322X/options"
 test -f "$UPSTREAM_ROOT/packages/graphics/sdl2/package.mk"
