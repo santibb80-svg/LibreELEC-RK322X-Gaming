@@ -1,0 +1,84 @@
+# Gaming stack integration plan — RK322X
+
+Status: **design and source-audit stage**. This branch is intentionally separate from `main`.
+No image has been built from these changes and no hardware compatibility is claimed.
+
+## Upstream base
+
+- LibreELEC fork: https://github.com/rk-unofficial-cfw/LibreELEC.tv
+- Branch: `libreelec-12.2-rk322x`
+- Audited commit: `2625dcb2dd16af742c351d1c2d36e32e9e3bcd66`
+- Build target: `PROJECT=Rockchip DEVICE=RK322X ARCH=arm UBOOT_SYSTEM=rk322x`
+
+## Verified graphics baseline
+
+Values below come from the package recipes and device options at the pinned upstream commit:
+
+| Layer | Declared baseline |
+|---|---|
+| Kernel | Linux 6.16.12 |
+| Mesa | 25.1.9 |
+| libdrm | 2.4.125 |
+| Gallium driver | Lima |
+| OpenGL ES | GLES 2 enabled for the RK322X project |
+| Display stack | DRM/KMS + GBM/EGL (no desktop display server) |
+| Target CPU | Cortex-A7, hard-float, NEON-VFPv4 |
+
+Do not confuse package recipe versions with proof of runtime operation on a specific board. The actual generated image and device must be tested.
+
+## Existing upstream functionality
+
+- The RK322X project already builds multiple RK322X device trees, including `rk322x-box-mxq4k_r29.dtb`.
+- LibreELEC already has many Libretro core recipes under `packages/emulation/libretro-*/`.
+- These recipes build shared Libretro cores; they do **not** provide the standalone RetroArch frontend.
+- This upstream branch has no EmulationStation or standalone RetroArch recipe.
+- The distro defaults to Kodi. A Kodi-free target is possible in principle through the existing mediacenter abstraction, but the complete dependency closure and boot flow still need to be audited before changing image configuration.
+
+## Reference implementation: rk322x-retrobox
+
+Repository: https://github.com/BenedettiLucca/rk322x-retrobox
+
+Useful findings to adapt, not copy blindly:
+
+1. EmulationStation uses SDL2 and its own GLES2 context on KMS/GBM.
+2. RetroArch is built with its native KMS video driver and GLES2; desktop OpenGL, X11, Wayland, Vulkan and SDL2 video are disabled.
+3. Its Lima RGB565 workaround is a small patch against RetroArch commit `7872266`. The patch is stored in this branch for review and must be checked against the exact source before use.
+4. EmulationStation and RetroArch must hand off DRM master cleanly. The game launcher pauses/stops ES before starting RetroArch and restores ES afterwards.
+5. The reference reports an ARMv7 Cortex-A7/Mali-400 system, but its results do not prove performance on every RK322X board.
+
+## Integration work plan
+
+### Stage 1 — source and dependency audit
+- [x] Pin and inspect LibreELEC upstream branch.
+- [x] Record Mesa, libdrm, kernel and RK322X graphics configuration.
+- [x] Confirm Libretro cores exist independently of Kodi.
+- [x] Inspect RetroBox KMS/GLES2 build and RGB565 patch.
+- [ ] Identify a maintained EmulationStation source/fork and its exact SDL2, DRM, GBM, EGL and input dependencies.
+- [ ] Confirm whether SDL2 can be added cleanly to this LibreELEC tree, including KMSDRM support.
+- [ ] Audit Kodi-free package dependency closure and systemd boot integration.
+
+### Stage 2 — isolated package recipes
+- Add SDL2 with the minimum required KMSDRM/GBM/EGL support.
+- Add a pinned RetroArch KMS/GLES2 recipe, then apply the RGB565 patch only after a clean applicability check.
+- Add a pinned EmulationStation recipe.
+- Select and install only the required Libretro cores, independently of Kodi game add-ons.
+- Add a systemd service and launcher with safe DRM-master handoff and recovery.
+
+### Stage 3 — board safety and image
+- Review the R29 Device Tree and CPU operating points for the user's RK3228A board.
+- Keep conservative CPU limits; do not copy 1.2/1.4 GHz settings from unrelated RK3229 boxes.
+- Keep SD-card boot as the only test path. Do not erase or flash internal eMMC.
+- Build in GitHub Actions only after the U-Boot source-fetch problem is resolved.
+- Test boot, HDMI, Ethernet, SSH, ES, controller input, audio and several cores separately.
+
+## Hardware-specific warning
+
+The user's board is marked R29 and uses RK3228A with 1 GB LPDDR3. A maintainer's report for some R29 boards warns that the CPU power design may not sustain the generic 1.2 GHz operating point. The `mxq4k_r29` DTB is a promising starting point, not proof that the user's exact PCB revision is supported. Never flash an unverified DTB or bootloader to eMMC.
+
+## Build blocker
+
+The last full LibreELEC baseline build stopped while downloading U-Boot 2025.07: the upstream FTP endpoint timed out and LibreELEC's configured mirror returned 404. The proposed alternate mirror has not yet been downloaded and SHA256-verified. No new full build should be launched until that is resolved.
+
+## Scope of this branch
+
+This branch is for reviewable, isolated integration work. `main` remains unchanged. Do not merge this branch or describe it as a working gaming image until CI builds and SD-card hardware tests pass.
