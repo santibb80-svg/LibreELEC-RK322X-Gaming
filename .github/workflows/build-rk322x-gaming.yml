@@ -1,4 +1,5 @@
 name: Build LibreELEC RK322X Gaming image
+# Rebuild after verifying the util-macros mirror integration.
 
 on:
   push:
