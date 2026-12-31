@@ -40,7 +40,7 @@ jobs:
           ./configure --help > configure-help.txt
           for option in \
             --enable-kms --enable-opengles --enable-alsa --enable-udev \
-            --enable-freetype --enable-fontconfig --enable-neon --enable-floathard \
+            --enable-freetype --enable-neon --enable-floathard \
             --disable-opengl --disable-opengl1 --disable-opengl-core \
             --disable-vulkan --disable-x11 --disable-wayland \
             --disable-sdl --disable-sdl2 --disable-sdl3 \
