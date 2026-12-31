@@ -9,7 +9,7 @@ PKG_SHA256="faac8d73ad203e1e3c1dacccc3503e90da76e8e5c06127869469dab70cf9516a"
 PKG_LICENSE="GPLv3"
 PKG_SITE="https://github.com/libretro/RetroArch"
 PKG_URL="https://github.com/libretro/RetroArch/archive/${PKG_VERSION}.tar.gz"
-PKG_DEPENDS_TARGET="toolchain libdrm mesa freetype fontconfig alsa-lib systemd"
+PKG_DEPENDS_TARGET="toolchain libdrm mesa freetype fontconfig alsa-lib systemd libretro-fceumm libretro-gambatte libretro-mgba libretro-pcsx-rearmed libretro-beetle-pce-fast libretro-blastem libretro-stella"
 PKG_LONGDESC="Libretro frontend with native DRM/KMS and OpenGL ES video output."
 PKG_TOOLCHAIN="configure"
 PKG_PATCH_DIRS="patches"
@@ -48,3 +48,23 @@ PKG_CONFIGURE_OPTS_TARGET="--prefix=/usr \
                            --disable-update_cores \
                            --disable-update_core_info \
                            --disable-update_assets"
+
+post_makeinstall_target() {
+  mkdir -p ${INSTALL}/usr/share/retroarch ${INSTALL}/usr/lib/libretro
+  cp ${PKG_DIR}/config/retroarch.cfg ${INSTALL}/usr/share/retroarch/retroarch.cfg
+
+  # LibreELEC's standalone Libretro recipes populate SYSROOT_PREFIX for
+  # Kodi game add-ons. Copy the selected shared cores into the final image
+  # so the independent RetroArch frontend can load them.
+  for core in \
+    fceumm_libretro.so \
+    gambatte_libretro.so \
+    mgba_libretro.so \
+    pcsx_rearmed_libretro.so \
+    mednafen_pce_fast_libretro.so \
+    blastem_libretro.so \
+    stella_libretro.so
+  do
+    cp -P ${SYSROOT_PREFIX}/usr/lib/${core} ${INSTALL}/usr/lib/libretro/
+  done
+}
