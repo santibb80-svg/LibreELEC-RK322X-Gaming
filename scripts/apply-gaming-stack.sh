@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# -ne 1 ]]; then
+  echo "Usage: $0 /path/to/LibreELEC.tv checkout" >&2
+  exit 2
+fi
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+UPSTREAM_ROOT="$(cd "$1" && pwd)"
+EXPECTED_UPSTREAM="2625dcb2dd16af742c351d1c2d36e32e9e3bcd66"
+ACTUAL_UPSTREAM="$(git -C "$UPSTREAM_ROOT" rev-parse HEAD)"
+
+if [[ "$ACTUAL_UPSTREAM" != "$EXPECTED_UPSTREAM" ]]; then
+  echo "Unexpected LibreELEC source revision: $ACTUAL_UPSTREAM" >&2
+  echo "Expected: $EXPECTED_UPSTREAM" >&2
+  exit 1
+fi
+
+install -d \
+  "$UPSTREAM_ROOT/packages/graphics" \
+  "$UPSTREAM_ROOT/packages/audio" \
+  "$UPSTREAM_ROOT/packages/emulation"
+
+cp -a "$ROOT/packages/graphics/sdl2" "$UPSTREAM_ROOT/packages/graphics/"
+cp -a "$ROOT/packages/audio/sdl2_mixer" "$UPSTREAM_ROOT/packages/audio/"
+cp -a "$ROOT/packages/emulation/retroarch" "$UPSTREAM_ROOT/packages/emulation/"
+cp -a "$ROOT/packages/emulation/emulationstation" "$UPSTREAM_ROOT/packages/emulation/"
+
+git -C "$UPSTREAM_ROOT" apply --check "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
+git -C "$UPSTREAM_ROOT" apply "$ROOT/patches/0001-rk322x-emulationstation-mediacenter.patch"
+
+grep -Fq 'MEDIACENTER="emulationstation"' "$UPSTREAM_ROOT/projects/Rockchip/devices/RK322X/options"
+test -f "$UPSTREAM_ROOT/packages/graphics/sdl2/package.mk"
+test -f "$UPSTREAM_ROOT/packages/audio/sdl2_mixer/package.mk"
+test -f "$UPSTREAM_ROOT/packages/emulation/retroarch/package.mk"
+test -f "$UPSTREAM_ROOT/packages/emulation/emulationstation/package.mk"
+
+echo "Gaming stack overlay applied to LibreELEC $ACTUAL_UPSTREAM"
