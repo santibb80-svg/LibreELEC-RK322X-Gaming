@@ -9,8 +9,9 @@ Type=simple
 Environment=HOME=/storage/system
 Environment=SDL_VIDEODRIVER=kmsdrm
 WorkingDirectory=/storage
-ExecStartPre=/bin/mkdir -p /storage/system/.emulationstation /storage/roms/nes /storage/roms/gb /storage/roms/gba /storage/roms/psx /storage/roms/pce /storage/roms/megadrive /storage/roms/atari2600
+ExecStartPre=/bin/mkdir -p /storage/system/.emulationstation /storage/system/.config/retroarch /storage/roms/nes /storage/roms/gb /storage/roms/gba /storage/roms/psx /storage/roms/pce /storage/roms/megadrive /storage/roms/atari2600
 ExecStartPre=/bin/sh -c 'test -f /storage/system/.emulationstation/es_settings.cfg || cp /usr/share/emulationstation/es_settings.cfg /storage/system/.emulationstation/es_settings.cfg'
+ExecStartPre=/bin/sh -c 'test -f /storage/system/.config/retroarch/retroarch.cfg || cp /usr/share/retroarch/retroarch.cfg /storage/system/.config/retroarch/retroarch.cfg'
 ExecStart=/usr/bin/emulationstation --no-splash --no-exit --home /storage/system
 Restart=always
 RestartSec=2
