@@ -59,12 +59,17 @@ jobs:
           test -f libreelec/packages/emulation/emulationstation/package.mk
           test -f libreelec/packages/emulation/retroarch/package.mk
           bash -n scripts/apply-gaming-stack.sh
+          grep -Fq 'SDL_VIDEODRIVER=kmsdrm' packages/emulation/emulationstation/system.d/emulationstation.service
+          grep -Fq -- '--home /storage/system' packages/emulation/emulationstation/system.d/emulationstation.service
           python3 - <<'PY'
           import xml.etree.ElementTree as ET
-          ET.parse("packages/emulation/emulationstation/config/es_settings.cfg")
+          settings = ET.parse("packages/emulation/emulationstation/config/es_settings.cfg").getroot()
+          bools = {node.attrib["name"]: node.attrib["value"].lower() == "true" for node in settings.findall("bool")}
+          assert bools["LoadEmptySystems"] and bools["HideWindow"]
           root = ET.parse("packages/emulation/emulationstation/config/es_systems.cfg").getroot()
-          assert root.tag == "systemList"
-          assert len(root.findall("system")) == 7
+          systems = root.findall("system")
+          assert root.tag == "systemList" and len(systems) == 7
+          assert all("/usr/lib/libretro/" in system.findtext("command", "") for system in systems)
           PY
           bash -n packages/emulation/emulationstation/package.mk
           bash -n packages/emulation/retroarch/package.mk
