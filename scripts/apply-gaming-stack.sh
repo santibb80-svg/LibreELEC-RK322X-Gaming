@@ -91,6 +91,18 @@ if content.count(old) != 1:
 path.write_text(content.replace(old, new))
 PY
 
+python3 - "$UPSTREAM_ROOT/packages/ncurses/package.mk" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+content = path.read_text()
+old = 'PKG_URL="http://invisible-mirror.net/archives/ncurses/${PKG_NAME}-${PKG_VERSION}.tar.gz"'
+new = 'PKG_URL="https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4.orig.tar.gz"'
+if content.count(old) != 1:
+    raise SystemExit("Expected exactly one original ncurses source URL")
+path.write_text(content.replace(old, new))
+PY
+
 python3 - "$UPSTREAM_ROOT/packages/tools/u-boot/package.mk" <<'PY'
 from pathlib import Path
 import sys
