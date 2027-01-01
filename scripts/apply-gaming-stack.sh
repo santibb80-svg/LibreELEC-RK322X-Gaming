@@ -78,6 +78,19 @@ if content.count(old) != 1:
 path.write_text(content.replace(old, new))
 PY
 
+
+python3 - "$UPSTREAM_ROOT/packages/compress/pigz/package.mk" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+content = path.read_text()
+old = 'PKG_URL="https://zlib.net/pigz/pigz-${PKG_VERSION}.tar.gz"'
+new = 'PKG_URL="https://fossies.org/linux/privat/pigz-${PKG_VERSION}.tar.gz"'
+if content.count(old) != 1:
+    raise SystemExit("Expected exactly one original pigz source URL")
+path.write_text(content.replace(old, new))
+PY
+
 python3 - "$UPSTREAM_ROOT/packages/tools/u-boot/package.mk" <<'PY'
 from pathlib import Path
 import sys
