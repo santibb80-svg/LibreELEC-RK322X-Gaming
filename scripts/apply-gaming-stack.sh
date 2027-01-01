@@ -115,6 +115,25 @@ if content.count(old) != 1:
 path.write_text(content.replace(old, new))
 PY
 
+python3 - "$UPSTREAM_ROOT/packages/tools/nano/package.mk" <<'PY'
+from pathlib import Path
+import sys
+path = Path(sys.argv[1])
+content = path.read_text()
+old = 'PKG_URL="https://www.nano-editor.org/dist/v${PKG_VERSION%%.*}/${PKG_NAME}-${PKG_VERSION}.tar.xz"'
+new = 'PKG_URL="https://deb.debian.org/debian/pool/main/n/nano/nano_${PKG_VERSION}.orig.tar.xz"'
+if content.count(old) != 1:
+    raise SystemExit("Expected exactly one original Nano source URL")
+path.write_text(content.replace(old, new))
+PY
+
+curl --fail --location --retry 3 --retry-all-errors \
+  https://deb.debian.org/debian/pool/main/n/nano/nano_7.2.orig.tar.xz \
+  --output /tmp/nano-7.2.tar.xz
+echo "86f3442768bd2873cec693f83cdf80b4b444ad3cc14760b74361474fc87a4526  /tmp/nano-7.2.tar.xz" | sha256sum --check
+xz -t /tmp/nano-7.2.tar.xz
+grep -Fq 'https://deb.debian.org/debian/pool/main/n/nano/nano_${PKG_VERSION}.orig.tar.xz' "$UPSTREAM_ROOT/packages/tools/nano/package.mk"
+
 grep -Fq 'MEDIACENTER="emulationstation"' "$UPSTREAM_ROOT/projects/Rockchip/devices/RK322X/options"
 test -f "$UPSTREAM_ROOT/packages/graphics/sdl2/package.mk"
 test -f "$UPSTREAM_ROOT/packages/audio/sdl2_mixer/package.mk"
