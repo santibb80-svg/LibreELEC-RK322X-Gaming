@@ -22,6 +22,7 @@ configure_target() {
   cp -a ${PKG_DIR}/sources/qb/. ${PKG_BUILD}/qb/
   test -s ${PKG_BUILD}/qb/qb.init.sh
   test -s ${PKG_BUILD}/qb/config.params.sh
+  cd ${PKG_BUILD}
   ${PKG_CONFIGURE_SCRIPT} ${TARGET_CONFIGURE_OPTS} ${PKG_CONFIGURE_OPTS_TARGET}
 }
 
