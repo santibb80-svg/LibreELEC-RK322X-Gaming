@@ -1,5 +1,5 @@
 name: Build LibreELEC RK322X Gaming image
-# Rebuild with the pinned RetroArch qb configure scripts vendored into the package source overlay.
+# Rebuild with pinned RetroArch qb scripts and verified source mirrors.
 
 on:
   push:
@@ -61,6 +61,8 @@ jobs:
           test -f upstream/packages/emulation/retroarch/sources/qb/qb.init.sh
           test -f upstream/packages/emulation/retroarch/sources/qb/config.params.sh
           grep -Fq 'https://ftp-osl.osuosl.org/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2' upstream/packages/tools/u-boot/package.mk
+          grep -Fq 'https://gstreamer.freedesktop.org/src/mirror/zlib/${PKG_NAME}-${PKG_VERSION}.tar.gz' upstream/packages/compress/zlib/package.mk
+          grep -Fq '9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23' upstream/packages/compress/zlib/package.mk
           grep -Fq 'PKG_SHA256="0f933f6c5a426895bf306e93e6ac53c60870e4b54cda56d95211bec99e63bec7"' upstream/packages/tools/u-boot/package.mk
           ! grep -q 'MEDIACENTER="kodi"' upstream/projects/Rockchip/devices/RK322X/options
 
