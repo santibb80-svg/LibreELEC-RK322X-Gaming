@@ -91,7 +91,7 @@ if content.count(old) != 1:
 path.write_text(content.replace(old, new))
 PY
 
-python3 - "$UPSTREAM_ROOT/packages/ncurses/package.mk" <<'PY'
+python3 - "$UPSTREAM_ROOT/packages/devel/ncurses/package.mk" <<'PY'
 from pathlib import Path
 import sys
 path = Path(sys.argv[1])
