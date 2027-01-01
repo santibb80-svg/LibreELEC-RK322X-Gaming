@@ -14,6 +14,15 @@ PKG_LONGDESC="Libretro frontend with native DRM/KMS and OpenGL ES video output."
 PKG_TOOLCHAIN="configure"
 PKG_PATCH_DIRS="patches"
 
+# GitHub's source archive omits RetroArch's tracked qb helper directory.
+# Restore the pinned helper scripts from this package overlay before configure.
+pre_configure_target() {
+  mkdir -p ${PKG_BUILD}/qb
+  cp -a ${PKG_DIR}/sources/qb/. ${PKG_BUILD}/qb/
+  test -s ${PKG_BUILD}/qb/qb.init.sh
+  test -s ${PKG_BUILD}/qb/config.params.sh
+}
+
 # Lima on Mali-400 is used through GLES2. Keep the native KMS/GBM/EGL path;
 # do not pull in a desktop display server or SDL video backend.
 PKG_CONFIGURE_OPTS_TARGET="--prefix=/usr \
