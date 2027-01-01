@@ -63,7 +63,7 @@ jobs:
             --output /tmp/pigz-2.8.tar.gz
           echo "eb872b4f0e1f0ebe59c9f7bd8c506c4204893ba6a8492de31df416f0d5170fd0  /tmp/pigz-2.8.tar.gz" | sha256sum --check
           tar -tzf /tmp/pigz-2.8.tar.gz >/dev/null
-          curl --fail --location --retry 3 --retry-all-errors \\
+          curl --fail --location --retry 3 --retry-all-errors \
             https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4.orig.tar.gz \
             --output /tmp/ncurses-6.4.tar.gz
           echo "6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159  /tmp/ncurses-6.4.tar.gz" | sha256sum --check
