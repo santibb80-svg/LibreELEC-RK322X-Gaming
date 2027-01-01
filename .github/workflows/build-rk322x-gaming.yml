@@ -65,6 +65,8 @@ jobs:
           grep -Fq 'MEDIACENTER="emulationstation"' upstream/projects/Rockchip/devices/RK322X/options
           test -f upstream/packages/emulation/retroarch/sources/qb/qb.init.sh
           test -f upstream/packages/emulation/retroarch/sources/qb/config.params.sh
+          grep -Fq 'pre_configure_target()' upstream/packages/emulation/retroarch/package.mk
+          grep -Fq 'cp -a ${PKG_DIR}/sources/qb/. ${PKG_BUILD}/qb/' upstream/packages/emulation/retroarch/package.mk
           grep -Fq 'https://ftp-osl.osuosl.org/pub/u-boot/${PKG_NAME}-${PKG_VERSION}.tar.bz2' upstream/packages/tools/u-boot/package.mk
           grep -Fq 'https://gstreamer.freedesktop.org/src/mirror/zlib/${PKG_NAME}-${PKG_VERSION}.tar.gz' upstream/packages/compress/zlib/package.mk
           grep -Fq '9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23' upstream/packages/compress/zlib/package.mk
