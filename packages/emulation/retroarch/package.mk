@@ -23,7 +23,9 @@ configure_target() {
   test -s ${PKG_BUILD}/qb/qb.init.sh
   test -s ${PKG_BUILD}/qb/config.params.sh
   cd ${PKG_BUILD}
-  ${PKG_CONFIGURE_SCRIPT} ${TARGET_CONFIGURE_OPTS} ${PKG_CONFIGURE_OPTS_TARGET}
+  # RetroArch qb configure does not accept LibreELEC's generic --sbindir option.
+  retroarch_configure_opts="$(printf '%s\\n' "${TARGET_CONFIGURE_OPTS}" | sed -E 's/(^|[[:space:]])--sbindir=[^[:space:]]+//g')"
+  ${PKG_CONFIGURE_SCRIPT} ${retroarch_configure_opts} ${PKG_CONFIGURE_OPTS_TARGET}
 }
 
 # Lima on Mali-400 is used through GLES2. Keep the native KMS/GBM/EGL path;
