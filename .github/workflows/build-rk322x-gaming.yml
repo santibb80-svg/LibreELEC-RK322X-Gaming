@@ -7,6 +7,7 @@ on:
       - dev/gaming-stack
     paths:
       - ".github/workflows/build-rk322x-gaming.yml"
+      - "scripts/apply-gaming-stack.sh"
   workflow_dispatch:
 
 permissions:
@@ -63,7 +64,7 @@ jobs:
           echo "eb872b4f0e1f0ebe59c9f7bd8c506c4204893ba6a8492de31df416f0d5170fd0  /tmp/pigz-2.8.tar.gz" | sha256sum --check
           tar -tzf /tmp/pigz-2.8.tar.gz >/dev/null
           curl --fail --location --retry 3 --retry-all-errors \\
-            https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4.orig.tar.gz \\
+            https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4.orig.tar.gz \
             --output /tmp/ncurses-6.4.tar.gz
           echo "6931283d9ac87c5073f30b6290c4c75f21632bb4fc3603ac8100812bed248159  /tmp/ncurses-6.4.tar.gz" | sha256sum --check
           tar -tzf /tmp/ncurses-6.4.tar.gz >/dev/null
@@ -77,7 +78,7 @@ jobs:
           grep -Fq 'https://gstreamer.freedesktop.org/src/mirror/zlib/${PKG_NAME}-${PKG_VERSION}.tar.gz' upstream/packages/compress/zlib/package.mk
           grep -Fq '9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23' upstream/packages/compress/zlib/package.mk
           grep -Fq 'https://fossies.org/linux/privat/pigz-${PKG_VERSION}.tar.gz' upstream/packages/compress/pigz/package.mk
-          grep -Fq 'https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4.orig.tar.gz' upstream/packages/ncurses/package.mk
+          grep -Fq 'https://deb.debian.org/debian/pool/main/n/ncurses/ncurses_6.4.orig.tar.gz' upstream/packages/devel/ncurses/package.mk
           grep -Fq 'eb872b4f0e1f0ebe59c9f7bd8c506c4204893ba6a8492de31df416f0d5170fd0' upstream/packages/compress/pigz/package.mk
           grep -Fq 'PKG_SHA256="0f933f6c5a426895bf306e93e6ac53c60870e4b54cda56d95211bec99e63bec7"' upstream/packages/tools/u-boot/package.mk
           ! grep -q 'MEDIACENTER="kodi"' upstream/projects/Rockchip/devices/RK322X/options
