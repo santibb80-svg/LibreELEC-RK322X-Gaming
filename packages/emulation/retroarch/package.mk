@@ -15,12 +15,14 @@ PKG_TOOLCHAIN="configure"
 PKG_PATCH_DIRS="patches"
 
 # GitHub's source archive omits RetroArch's tracked qb helper directory.
-# Restore the pinned helper scripts from this package overlay before configure.
-pre_configure_target() {
+# LibreELEC's default configure_target runs configure directly, so override
+# that phase to restore the helpers immediately before invoking configure.
+configure_target() {
   mkdir -p ${PKG_BUILD}/qb
   cp -a ${PKG_DIR}/sources/qb/. ${PKG_BUILD}/qb/
   test -s ${PKG_BUILD}/qb/qb.init.sh
   test -s ${PKG_BUILD}/qb/config.params.sh
+  ${PKG_CONFIGURE_SCRIPT} ${TARGET_CONFIGURE_OPTS} ${PKG_CONFIGURE_OPTS_TARGET}
 }
 
 # Lima on Mali-400 is used through GLES2. Keep the native KMS/GBM/EGL path;
