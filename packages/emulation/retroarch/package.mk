@@ -23,7 +23,7 @@ configure_target() {
   test -s ${PKG_BUILD}/qb/config.params.sh
   cd ${PKG_BUILD}
   # RetroArch's qb configure does not accept LibreELEC's generic directory options.
-  retroarch_configure_opts="$(printf '%s\\n' "${TARGET_CONFIGURE_OPTS}" | sed -E 's/(^|[[:space:]])--[a-zA-Z0-9_-]*dir=[^[:space:]]+//g')"
+  retroarch_configure_opts="$(printf '%s\\n' "${TARGET_CONFIGURE_OPTS}" | sed -E -e 's/(^|[[:space:]])--[a-zA-Z0-9_-]*dir=[^[:space:]]+//g' -e 's/(^|[[:space:]])--disable-static([[:space:]]|$)/ /g')"
   ${PKG_CONFIGURE_SCRIPT} ${retroarch_configure_opts} ${PKG_CONFIGURE_OPTS_TARGET}
 }
 
