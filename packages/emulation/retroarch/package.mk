@@ -15,16 +15,15 @@ PKG_TOOLCHAIN="configure"
 PKG_PATCH_DIRS="patches"
 
 # GitHub's source archive omits RetroArch's tracked qb helper directory.
-# LibreELEC's default configure_target runs configure directly, so override
-# that phase to restore the helpers immediately before invoking configure.
+# Restore those helpers immediately before invoking configure.
 configure_target() {
   mkdir -p ${PKG_BUILD}/qb
   cp -a ${PKG_DIR}/sources/qb/. ${PKG_BUILD}/qb/
   test -s ${PKG_BUILD}/qb/qb.init.sh
   test -s ${PKG_BUILD}/qb/config.params.sh
   cd ${PKG_BUILD}
-  # RetroArch qb configure does not accept LibreELEC's generic --sbindir option.
-  retroarch_configure_opts="$(printf '%s\\n' "${TARGET_CONFIGURE_OPTS}" | sed -E 's/(^|[[:space:]])--sbindir=[^[:space:]]+//g')"
+  # RetroArch's qb configure does not accept LibreELEC's generic directory options.
+  retroarch_configure_opts="$(printf '%s\\n' "${TARGET_CONFIGURE_OPTS}" | sed -E 's/(^|[[:space:]])--(sbindir|libdir)=[^[:space:]]+//g')"
   ${PKG_CONFIGURE_SCRIPT} ${retroarch_configure_opts} ${PKG_CONFIGURE_OPTS_TARGET}
 }
 
