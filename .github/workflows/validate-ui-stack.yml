@@ -111,7 +111,7 @@ jobs:
           set -euxo pipefail
           git -C emulationstation apply --check "$GITHUB_WORKSPACE/packages/emulation/emulationstation/patches/0001-libreelec-data-directory.patch"
           git -C emulationstation apply "$GITHUB_WORKSPACE/packages/emulation/emulationstation/patches/0001-libreelec-data-directory.patch"
-          bash scripts/apply-gaming-stack.sh libreelec
+          bash -x scripts/apply-gaming-stack.sh libreelec
           test -f libreelec/packages/emulation/emulationstation/package.mk
           test -f libreelec/packages/emulation/retroarch/package.mk
           bash -n scripts/apply-gaming-stack.sh
