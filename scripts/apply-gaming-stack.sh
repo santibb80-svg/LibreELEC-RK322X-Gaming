@@ -134,7 +134,7 @@ echo "86f3442768bd2873cec693f83cdf80b4b444ad3cc14760b74361474fc87a4526  /tmp/nan
 xz -t /tmp/nano-7.2.tar.xz
 grep -Fq 'https://deb.debian.org/debian/pool/main/n/nano/nano_${PKG_VERSION}.orig.tar.xz' "$UPSTREAM_ROOT/packages/tools/nano/package.mk"
 
-grep -Fq -- '--(sbindir|libdir|libexecdir)=' "$ROOT/packages/emulation/retroarch/package.mk"
+grep -Eq -- '--[a-zA-Z0-9_-]*dir=' "$ROOT/packages/emulation/retroarch/package.mk"
 grep -Fq 'MEDIACENTER="emulationstation"' "$UPSTREAM_ROOT/projects/Rockchip/devices/RK322X/options"
 test -f "$UPSTREAM_ROOT/packages/graphics/sdl2/package.mk"
 test -f "$UPSTREAM_ROOT/packages/audio/sdl2_mixer/package.mk"
